@@ -1,0 +1,23 @@
+<%- include('_top') %>
+<a class="small muted" href="/admin/users">← المستخدمون</a>
+<h1 style="font-size:1.7rem;margin-top:6px"><%= u.name %></h1><p class="muted" dir="ltr" style="text-align:end"><%= u.email %></p>
+<% if (tempPass) { %><div class="alert warn">كلمة المرور المؤقتة: <b dir="ltr" style="font-size:1.2rem"><%= tempPass %></b> — أرسلها للمستخدم واطلب منه تغييرها. لن تظهر مرة أخرى.</div><% } %>
+<div class="grid g3">
+  <form class="card" method="post" action="/admin/users/<%= u.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><h3>الدور</h3>
+    <select name="role"><option value="student" <%= u.role==='student'?'selected':'' %>>طالب</option><option value="instructor" <%= u.role==='instructor'?'selected':'' %>>مدرب</option><option value="admin" <%= u.role==='admin'?'selected':'' %>>مدير</option></select>
+    <button class="btn btn-sm" name="action" value="role" style="margin-top:10px">تغيير الدور</button></form>
+  <div class="card"><h3>الحساب</h3><p class="small">الحالة: <b><%= u.status === 'active' ? 'نشط' : 'موقوف' %></b></p>
+    <form method="post" action="/admin/users/<%= u.id %>" data-confirm="تأكيد؟" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger" name="action" value="ban"><%= u.status === 'active' ? 'إيقاف الحساب' : 'تفعيل الحساب' %></button></form>
+    <form method="post" action="/admin/users/<%= u.id %>" data-confirm="إعادة تعيين كلمة المرور؟" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm" name="action" value="reset">كلمة مرور مؤقتة</button></form></div>
+  <form class="card" method="post" action="/admin/users/<%= u.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><h3>منح دورة</h3>
+    <select name="course_id"><% courses.forEach(c => { %><option value="<%= c.id %>"><%= c.title %></option><% }) %></select><button class="btn btn-sm" name="action" value="grant" style="margin-top:10px">منح الوصول</button></form>
+</div>
+<h3 style="margin-top:24px">الدورات</h3>
+<div class="tbl-wrap"><table class="tbl"><tr><th>الدورة</th><th>المصدر</th><th>التاريخ</th><th>مكتملة</th><th></th></tr>
+<% enrollments.forEach(e => { %><tr><td><%= e.title %></td><td><%= { purchase: 'شراء', subscription: 'اشتراك', admin: 'منحة' }[e.source] %></td><td class="small"><%= e.created_at.slice(0,10) %></td><td><%= e.completed_at ? '✓' : '' %></td>
+<td><form method="post" action="/admin/users/<%= u.id %>" data-confirm="سحب الوصول لهذه الدورة؟" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="enrollment_id" value="<%= e.id %>"><button class="btn btn-sm btn-danger" name="action" value="revoke">سحب</button></form></td></tr><% }) %></table></div>
+<h3 style="margin-top:24px">الطلبات</h3>
+<div class="tbl-wrap"><table class="tbl"><tr><th>الرقم</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr>
+<% orders.forEach(o => { %><tr><td><a class="link" href="/admin/orders/<%= o.id %>" dir="ltr"><%= o.number %></a></td><td><%= fmtMoney(o.total) %></td><td><%- include('_status', { s: o.status }) %></td><td class="small"><%= o.created_at.slice(0,16) %></td></tr><% }) %></table></div>
+<% if (subs.length) { %><h3 style="margin-top:24px">الاشتراكات</h3><div class="tbl-wrap"><table class="tbl"><tr><th>الباقة</th><th>من</th><th>إلى</th><th>الحالة</th></tr><% subs.forEach(s => { %><tr><td><%= s.plan_name %></td><td><%= s.starts_at.slice(0,10) %></td><td><%= s.ends_at.slice(0,10) %></td><td><%= s.status %></td></tr><% }) %></table></div><% } %>
+<%- include('_bottom') %>

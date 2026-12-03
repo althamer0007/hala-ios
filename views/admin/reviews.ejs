@@ -1,0 +1,10 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">إدارة التقييمات</h1>
+<div class="row" style="margin-bottom:16px"><a class="btn btn-sm <%= !flagged ? 'btn-primary' : '' %>" href="/admin/reviews">الكل</a><a class="btn btn-sm <%= flagged ? 'btn-primary' : '' %>" href="/admin/reviews?flagged=1">المُبلغ عنها</a></div>
+<p class="muted small">التقييم متاح فقط لمن لديه وصول للدورة. «موثّق» = الطالب مسجّل فعلاً في الدورة.</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>الطالب</th><th>الدورة</th><th>التقييم</th><th>التعليق</th><th>الحالة</th><th></th></tr>
+<% list.forEach(r => { %><tr style="<%= r.flagged ? 'background:rgba(248,113,113,.06)' : '' %>"><td><%= r.user_name %><div class="tiny dim"><%= r.email %></div><% if (r.verified) { %><span class="chip ok">موثّق</span><% } else { %><span class="chip err">غير مسجّل</span><% } %></td><td class="small"><%= r.course_title %></td><td class="stars"><%= '★'.repeat(r.rating) %></td><td class="small" style="max-width:320px"><%= r.comment %><% if (r.flagged) { %><div class="tiny" style="color:var(--err)">بلاغ: <%= r.flag_reason %></div><% } %></td>
+<td><span class="chip <%= r.status === 'visible' ? 'ok' : '' %>"><%= r.status === 'visible' ? 'ظاهر' : 'مخفي' %></span></td>
+<td style="white-space:nowrap"><form method="post" action="/admin/reviews/<%= r.id %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm" name="action" value="hide"><%= r.status === 'visible' ? 'إخفاء' : 'إظهار' %></button><% if (r.flagged) { %><button class="btn btn-sm" name="action" value="unflag">رفض البلاغ</button><% } else { %><button class="btn btn-sm" name="action" value="flag">وسم كمزيف</button><% } %><button class="btn btn-sm btn-danger" name="action" value="delete">حذف</button></form></td></tr><% }) %>
+<% if (!list.length) { %><tr><td colspan="6" class="muted">لا توجد تقييمات</td></tr><% } %></table></div>
+<%- include('_bottom') %>

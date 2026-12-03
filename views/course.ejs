@@ -1,0 +1,115 @@
+<%- include('partials/head') %>
+<section class="course-hero">
+  <div class="container course-grid">
+    <div>
+      <div class="row small muted" style="gap:6px;margin-bottom:14px"><a href="/courses">الدورات</a> / <a href="/courses?category=<%= course.cat_slug %>"><%= catName(course) %></a></div>
+      <h1 style="font-size:clamp(1.8rem,3.6vw,2.7rem)"><%= ctitle(course) %></h1>
+      <p class="muted" style="font-size:1.1rem;max-width:720px"><%= course.short_desc %></p>
+      <div class="row" style="gap:16px;margin:18px 0">
+        <% if (course.rating) { %><span><span class="stars">★</span> <b><%= course.rating %></b> <span class="muted small">(<%= course.reviews_count %> تقييم)</span></span><% } else { %><span class="chip">لا توجد تقييمات بعد</span><% } %>
+        <span class="muted small"><%= course.students %> <%= t('students') %></span>
+        <span class="chip"><%= LEVELS[course.level] %></span>
+        <% if (course.in_subscription) { %><span class="chip v">ضمن الاشتراك</span><% } %>
+      </div>
+      <div class="small muted">المدرب: <a class="link" href="/instructor/<%= course.instructor_id %>"><%= course.instructor_name %></a>
+        <% if (course.instructor_demo) { %><span class="chip warn" style="margin-inline-start:6px">ملف تجريبي</span><% } %></div>
+    </div>
+  </div>
+</section>
+
+<section class="container course-grid" style="margin-top:34px">
+  <div>
+    <div class="learn-box reveal"><h2 style="font-size:1.4rem"><%= t('what_learn') %></h2><ul class="checks"><% learn.forEach(l => { %><li><%= l %></li><% }) %></ul></div>
+
+    <div class="grid g4" style="margin:22px 0">
+      <div class="kpi"><span><%= t('lessons') %></span><b><%= course.lessons_count %></b></div>
+      <div class="kpi"><span>المدة</span><b style="font-size:1.25rem;margin-top:10px"><%= course.total_sec ? fmtDuration(course.total_sec) : (course.duration_minutes ? course.duration_minutes + ' دقيقة' : 'قيد الإعداد') %></b></div>
+      <div class="kpi"><span>ملفات</span><b><%= attachmentsCount %></b></div>
+      <div class="kpi"><span>الاختبار</span><b style="font-size:1.1rem;margin-top:10px"><%= quizCount ? quizCount + ' سؤال' : 'قيد الإعداد' %></b></div>
+    </div>
+
+    <h2 style="font-size:1.4rem;margin-top:34px">الوصف</h2>
+    <div class="muted" style="white-space:pre-line"><%= course.description %></div>
+
+    <h2 style="font-size:1.4rem;margin-top:34px"><%= t('requirements') %></h2>
+    <ul class="checks"><% requirements.forEach(r => { %><li class="muted"><%= r %></li><% }) %></ul>
+
+    <h2 style="font-size:1.4rem;margin-top:34px"><%= t('content') %></h2>
+    <p class="small muted"><%= modules.length %> وحدة · <%= course.lessons_count %> درس</p>
+    <% modules.forEach((m, i) => { %>
+      <details class="mod" <%= i === 0 ? 'open' : '' %>>
+        <summary><span><%= m.title %></span><span class="muted small"><%= m.lessons.length %> درس</span></summary>
+        <% m.lessons.forEach(l => { %>
+          <div class="ls">
+            <span><% if (access.ok || l.is_preview) { %><a href="/learn/<%= course.slug %>/lesson/<%= l.id %>">▶ <%= l.title %></a><% } else { %>🔒 <%= l.title %><% } %>
+              <% if (l.is_preview) { %><span class="chip ok" style="margin-inline-start:6px">معاينة مجانية</span><% } %></span>
+            <span class="muted tiny"><%= l.has_video ? fmtDuration(l.duration_sec) : 'المحتوى قيد الإعداد' %></span>
+          </div>
+        <% }) %>
+      </details>
+    <% }) %>
+
+    <h2 id="reviews" style="font-size:1.4rem;margin-top:40px">تقييمات الطلاب</h2>
+    <% if (canReview) { %>
+      <form class="card" method="post" action="/course/<%= course.id %>/review" style="margin-bottom:18px">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <b><%= myReview ? 'عدّل تقييمك' : 'قيّم الدورة' %></b>
+        <div class="stars-input" style="margin:8px 0">
+          <% for (let s = 5; s >= 1; s--) { %><input type="radio" id="st<%= s %>" name="rating" value="<%= s %>" <%= myReview && myReview.rating === s ? 'checked' : '' %>><label for="st<%= s %>">★</label><% } %>
+        </div>
+        <textarea name="comment" maxlength="1000" placeholder="اكتب رأيك بصراحة (اختياري)"><%= myReview ? myReview.comment : '' %></textarea>
+        <button class="btn btn-primary btn-sm" style="margin-top:10px">إرسال التقييم</button>
+      </form>
+    <% } %>
+    <% if (reviews.length) { reviews.forEach(r => { %>
+      <div class="review" style="margin-bottom:12px">
+        <div class="row between"><b><%= r.user_name.split(' ')[0] %></b><span class="stars"><%= '★'.repeat(r.rating) %></span></div>
+        <% if (r.comment) { %><p style="margin:8px 0 6px"><%= r.comment %></p><% } %>
+        <div class="row between tiny dim"><span><%= r.created_at.slice(0,10) %> · طالب مسجّل</span>
+          <% if (user && user.id !== r.user_id) { %><form method="post" action="/review/<%= r.id %>/report" class="inline" data-confirm="الإبلاغ عن هذا التقييم كمزيف أو مسيء؟"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm" style="padding:3px 10px">إبلاغ</button></form><% } %></div>
+      </div>
+    <% }) } else { %><div class="empty"><%= t('no_reviews') %>. التقييم متاح للطلاب المسجلين في الدورة فقط.</div><% } %>
+  </div>
+
+  <aside class="buy-box">
+    <div class="cover">
+      <% if (course.promo_video && /^https?:/.test(course.promo_video)) { const yt = course.promo_video.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/); %>
+        <% if (yt) { %><iframe src="https://www.youtube.com/embed/<%= yt[1] %>" allowfullscreen title="فيديو تعريفي"></iframe><% } else { %><video src="<%= course.promo_video %>" controls preload="metadata" poster="/cover/<%= course.id %>.svg"></video><% } %>
+      <% } else if (course.promo_video) { %>
+        <video src="/media/promo/<%= course.id %>" controls preload="metadata" poster="/cover/<%= course.id %>.svg"></video>
+      <% } else { %>
+        <img src="/cover/<%= course.id %>.svg" alt="<%= course.title %>">
+      <% } %>
+    </div>
+    <div class="in">
+      <% if (!course.promo_video) { %><p class="tiny dim" style="margin-top:-6px"><%= promoLesson ? '' : 'الفيديو التعريفي المجاني سيُضاف قريباً' %><% if (promoLesson) { %><a class="link" href="/learn/<%= course.slug %>/lesson/<%= promoLesson.id %>">▶ <%= t('free_preview') %></a><% } %></p><% } else { %><p class="tiny muted" style="margin-top:-6px">▶ <%= t('free_preview') %></p><% } %>
+      <% if (access.ok) { %>
+        <div class="alert ok small" style="margin-bottom:14px">✓ لديك وصول لهذه الدورة <%= access.via === 'subscription' ? '(عبر الاشتراك)' : access.via === 'staff' ? '(صلاحية إدارية)' : '' %></div>
+        <% if (progress) { %><div class="row between small"><span>تقدّمك</span><b><%= progress.percent %>%</b></div><div class="bar" style="margin:6px 0 16px"><i style="width:<%= progress.percent %>%"></i></div><% } %>
+        <a class="btn btn-primary btn-block" href="/learn/<%= course.slug %>"><%= progress && progress.done ? 'أكمل التعلم' : t('go_course') %></a>
+      <% } else { %>
+        <div class="price" style="margin-bottom:14px"><%= fmtMoney(course.price) %></div>
+        <form method="post" action="/cart/add"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="type" value="course"><input type="hidden" name="id" value="<%= course.id %>"><input type="hidden" name="buy_now" value="1">
+          <button class="btn btn-primary btn-block"><%= t('buy_now') %></button></form>
+        <% if (inCart) { %><a class="btn btn-block" style="margin-top:10px" href="/cart">في السلة ✓ — عرض السلة</a><% } else { %>
+        <form method="post" action="/cart/add" style="margin-top:10px"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="type" value="course"><input type="hidden" name="id" value="<%= course.id %>"><input type="hidden" name="back" value="/course/<%= course.slug %>">
+          <button class="btn btn-block"><%= t('add_to_cart') %></button></form><% } %>
+        <% if (course.in_subscription) { %><p class="small muted" style="margin:14px 0 0;text-align:center">أو احصل عليها ضمن <a class="link" href="/pricing">الاشتراك الشهري</a></p><% } %>
+      <% } %>
+      <ul class="checks small" style="margin-top:20px">
+        <li><%= course.lessons_count %> درس فيديو مقسّمة إلى <%= modules.length %> وحدات</li>
+        <li>ملفات ومرفقات قابلة للتحميل</li>
+        <li>اختبار نهائي وشهادة إتمام</li>
+        <li>الاستكمال من آخر نقطة توقفت عندها</li>
+      </ul>
+      <% if (user) { %><form method="post" action="/favorite/<%= course.id %>" style="margin-top:16px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-block"><%= fav ? '♥ في المفضلة' : '♡ أضف إلى المفضلة' %></button></form><% } %>
+    </div>
+  </aside>
+</section>
+
+<% if (related.length) { %>
+<section class="section container"><div class="sec-head"><h2>دورات مشابهة</h2></div>
+  <div class="grid g4"><% related.forEach(c => { %><%- include('partials/course-card', { c }) %><% }) %></div></section>
+<% } %>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Course', name: course.title, description: course.short_desc, provider: { '@type': 'Organization', name: 'MAHARA مهارة' }, offers: { '@type': 'Offer', price: course.price, priceCurrency: 'SAR', category: 'Paid' } }).replace(/</g, '\\u003c') %></script>
+<%- include('partials/foot') %>

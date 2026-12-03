@@ -1,0 +1,16 @@
+<%- include('_top') %>
+<div class="row between"><h1 style="font-size:1.8rem;margin:0">الدورات (<%= courses.length %>)</h1><% if (isAdmin) { %><a class="btn btn-primary" href="/admin/courses/new">+ دورة جديدة</a><% } %></div>
+<form class="row" style="margin:16px 0" method="get"><input class="input" style="max-width:280px" name="q" value="<%= q %>" placeholder="بحث بالاسم">
+  <select name="category" style="max-width:240px" data-autosubmit><option value="">كل الأقسام</option><% categories.forEach(c => { %><option value="<%= c.slug %>" <%= query.category === c.slug ? 'selected' : '' %>><%= c.name_ar %></option><% }) %></select><button class="btn btn-sm">بحث</button></form>
+<form method="post" action="/admin/courses/prices"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<div class="tbl-wrap"><table class="tbl"><tr><th>الدورة</th><th>القسم</th><th>المدرب</th><th>السعر (ر.س)</th><th>الدروس</th><th>الطلاب</th><th>المبيعات</th><th>الحالة</th><th></th></tr>
+<% courses.forEach(c => { %><tr>
+  <td><b><%= c.title %></b><div class="tiny dim" dir="ltr"><%= c.slug %></div></td><td class="small"><%= c.cat_name %></td><td class="small"><%= c.instructor_name %></td>
+  <td><% if (isAdmin) { %><input class="mini-input" type="number" step="0.01" min="0" name="price_<%= c.id %>" value="<%= c.price %>"><% } else { %><%= c.price %><% } %></td>
+  <td><%= c.lessons_count %></td><td><%= c.students %></td><td><%= c.sales %></td>
+  <td><span class="chip <%= c.published ? 'ok' : '' %>"><%= c.published ? 'منشورة' : 'مخفية' %></span><% if (c.in_subscription) { %> <span class="chip v">اشتراك</span><% } %></td>
+  <td style="white-space:nowrap"><a class="btn btn-sm" href="/admin/courses/<%= c.id %>/edit">تعديل</a> <a class="btn btn-sm" href="/admin/courses/<%= c.id %>/content">المحتوى</a> <a class="btn btn-sm" href="/course/<%= c.slug %>" target="_blank">↗</a></td></tr><% }) %>
+</table></div>
+<% if (isAdmin) { %><button class="btn btn-primary" style="margin-top:14px">حفظ تعديلات الأسعار</button><% } %>
+</form>
+<%- include('_bottom') %>

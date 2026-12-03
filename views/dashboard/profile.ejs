@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<div class="container dash"><%- include('_nav') %>
+<div><h1 style="font-size:1.8rem">تعديل الحساب</h1>
+  <form class="card" method="post" action="/dashboard/profile" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="row" style="margin-bottom:16px"><% if (user.avatar) { %><img class="avatar" style="width:72px;height:72px" src="<%= user.avatar %>" alt=""><% } else { %><span class="avatar" style="width:72px;height:72px;font-size:1.6rem"><%= user.name.trim()[0] %></span><% } %>
+      <div><label class="small" style="font-weight:700">الصورة الشخصية</label><br><input type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp"><div class="hint">JPG/PNG حتى 5MB</div></div></div>
+    <div class="grid g2"><div class="field"><label>الاسم</label><input class="input" name="name" value="<%= user.name %>" required></div>
+    <div class="field"><label>الجوال</label><input class="input" name="phone" value="<%= user.phone || '' %>" dir="ltr" placeholder="+9665xxxxxxxx"></div></div>
+    <div class="field"><label>البريد الإلكتروني</label><input class="input" type="email" name="email" value="<%= user.email %>" required dir="ltr"></div>
+    <button class="btn btn-primary">حفظ</button>
+  </form>
+  <form class="card" method="post" action="/dashboard/password">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><h3>تغيير كلمة المرور</h3>
+    <div class="field"><label>كلمة المرور الحالية</label><input class="input" type="password" name="current" required dir="ltr"></div>
+    <div class="grid g2"><div class="field"><label>الجديدة</label><input class="input" type="password" name="password" required minlength="8" dir="ltr"></div><div class="field"><label>تأكيدها</label><input class="input" type="password" name="password2" required dir="ltr"></div></div>
+    <button class="btn">تغيير كلمة المرور</button>
+  </form>
+</div></div>
+<%- include('../partials/foot') %>

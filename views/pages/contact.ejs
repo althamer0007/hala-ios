@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<%- include('_page', { kicker: 'تواصل', heading: 'اتصل بنا' }) %>
+<section class="container" style="max-width:860px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px">
+  <form class="card" method="post" action="/contact">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="field"><label>الاسم</label><input class="input" name="name" required maxlength="100" value="<%= form.name || (user ? user.name : '') %>"></div>
+    <div class="field"><label>البريد الإلكتروني</label><input class="input" type="email" name="email" required value="<%= form.email || (user ? user.email : '') %>"></div>
+    <div class="field"><label>الموضوع</label><input class="input" name="subject" maxlength="150" value="<%= form.subject || '' %>"></div>
+    <div class="field"><label>الرسالة</label><textarea name="body" required maxlength="3000"><%= form.body || '' %></textarea></div>
+    <button class="btn btn-primary">إرسال</button>
+  </form>
+  <div class="card"><h3>قنوات التواصل</h3><p class="muted small">نرد عادة خلال يوم عمل.</p><% if (site.contact_email) { %><p class="small">البريد: <a class="link" dir="ltr" href="mailto:<%= site.contact_email %>"><%= site.contact_email %></a></p><% } %><% if (site.contact_phone) { %><p class="small">الجوال: <span dir="ltr"><%= site.contact_phone %></span></p><% } %></div>
+</section>
+<style>@media(max-width:720px){.container[style*="1.4fr"]{grid-template-columns:1fr!important}}</style>
+<%- include('../partials/foot') %>

@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<section class="auth"><form class="auth-box" method="post" action="/register">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="next" value="<%= next %>">
+  <h1>أنشئ حسابك</h1><p class="muted small">ابدأ رحلتك في مهارة خلال دقيقة</p>
+  <div class="field"><label>الاسم الكامل</label><input class="input" name="name" value="<%= form.name || '' %>" required maxlength="80" autocomplete="name"></div>
+  <div class="field"><label>البريد الإلكتروني</label><input class="input" type="email" name="email" value="<%= form.email || '' %>" required autocomplete="email" dir="ltr"></div>
+  <div class="field"><label>كلمة المرور</label><input class="input" type="password" name="password" required minlength="8" autocomplete="new-password" dir="ltr"><div class="hint">8 أحرف على الأقل، حروف وأرقام</div></div>
+  <div class="field"><label>تأكيد كلمة المرور</label><input class="input" type="password" name="password2" required minlength="8" autocomplete="new-password" dir="ltr"></div>
+  <label class="row small muted" style="flex-wrap:nowrap;margin-bottom:16px"><input type="checkbox" name="agree" value="1" required> أوافق على <a class="link" href="/terms" target="_blank">الشروط والأحكام</a> و<a class="link" href="/privacy" target="_blank">سياسة الخصوصية</a></label>
+  <button class="btn btn-primary btn-block">إنشاء الحساب</button>
+  <p class="small muted" style="margin:16px 0 0;text-align:center">لديك حساب؟ <a class="link" href="/login">سجّل دخولك</a></p>
+</form></section>
+<%- include('../partials/foot') %>

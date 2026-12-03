@@ -1,0 +1,20 @@
+<%- include('_top') %>
+<a class="small muted" href="/admin/orders">← الطلبات</a>
+<div class="row between"><h1 style="font-size:1.7rem;margin:6px 0" dir="ltr"><%= o.number %></h1><%- include('_status', { s: o.status }) %></div>
+<div class="grid g2">
+  <div class="card"><h3>التفاصيل</h3>
+    <div class="small">العميل: <a class="link" href="/admin/users/<%= o.user_id %>"><%= o.user_name %></a> (<%= o.email %>)</div>
+    <div class="small">الإنشاء: <%= o.created_at %> · الدفع: <%= o.paid_at || '—' %></div>
+    <div class="small">البوابة: <%= o.gateway %> · مرجع الدفع: <span dir="ltr"><%= o.payment_id || '—' %></span></div>
+    <% items.forEach(i => { %><div class="row between" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span><%= i.title %> <span class="chip"><%= i.item_type === 'plan' ? 'اشتراك' : 'دورة' %></span></span><b><%= fmtMoney(i.price) %></b></div><% }) %>
+    <div class="row between small"><span>خصم</span><span><%= fmtMoney(o.discount) %> <%= o.coupon_code || '' %></span></div>
+    <div class="row between small"><span>الضريبة</span><span><%= fmtMoney(o.vat) %></span></div>
+    <div class="row between"><b>الإجمالي</b><b><%= fmtMoney(o.total) %></b></div>
+    <div class="row" style="margin-top:14px"><% if (o.status === 'paid') { %><a class="btn btn-sm" href="/invoice/<%= o.number %>" target="_blank">الفاتورة</a>
+      <form method="post" action="/admin/orders/<%= o.id %>/refund" data-confirm="تسجيل الطلب كمسترد وسحب الوصول؟ (نفّذ الاسترداد المالي من لوحة ميسّر)"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">تسجيل كمسترد</button></form><% } %></div>
+  </div>
+  <div class="card"><h3>سجل عمليات الدفع</h3>
+    <% if (!payments.length) { %><p class="muted small">لا توجد عمليات</p><% } %>
+    <% payments.forEach(p => { %><div class="small" style="padding:8px 0;border-bottom:1px solid var(--line)"><b><%= p.event %></b> — <%= p.status %> — <%= p.amount %> ر.س<div class="tiny dim"><%= p.created_at %> · <span dir="ltr"><%= p.gateway %> <%= p.gateway_id || '' %></span></div></div><% }) %></div>
+</div>
+<%- include('_bottom') %>

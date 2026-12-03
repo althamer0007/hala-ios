@@ -1,0 +1,11 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">الإعلانات والتنبيهات</h1><p class="muted small">آخر إعلان فعّال يظهر في شريط أعلى كل صفحات الموقع.</p>
+<form class="card" method="post" action="/admin/announcements"><input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="grid g3" style="gap:12px"><div class="field"><label>العنوان</label><input class="input" name="title" required placeholder="خصم 30% بمناسبة اليوم الوطني"></div>
+  <div class="field"><label>التفاصيل</label><input class="input" name="body" placeholder="استخدم الكوبون SA30"></div>
+  <div class="field"><label>رابط (اختياري)</label><input class="input" name="link" dir="ltr" placeholder="/courses"></div></div><button class="btn btn-primary">نشر</button></form>
+<div class="tbl-wrap" style="margin-top:18px"><table class="tbl"><tr><th>الإعلان</th><th>التاريخ</th><th>الحالة</th><th></th></tr>
+<% list.forEach(a => { %><tr><td><b><%= a.title %></b><div class="small muted"><%= a.body %></div></td><td class="small"><%= a.created_at.slice(0,10) %></td><td><span class="chip <%= a.active ? 'ok' : '' %>"><%= a.active ? 'ظاهر' : 'مخفي' %></span></td>
+<td><form method="post" action="/admin/announcements/<%= a.id %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm" name="action" value="toggle"><%= a.active ? 'إخفاء' : 'إظهار' %></button><button class="btn btn-sm btn-danger" name="action" value="delete">حذف</button></form></td></tr><% }) %>
+<% if (!list.length) { %><tr><td colspan="4" class="muted">لا توجد إعلانات</td></tr><% } %></table></div>
+<%- include('_bottom') %>

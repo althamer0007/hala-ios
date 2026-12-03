@@ -1,0 +1,9 @@
+<%- include('partials/head') %>
+<section class="page-head container" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+  <% if (ins.avatar) { %><img src="<%= ins.avatar %>" alt="" style="width:110px;height:110px;border-radius:50%;object-fit:cover"><% } else { %><span class="avatar" style="width:110px;height:110px;font-size:2.4rem"><%= ins.name.trim()[0] %></span><% } %>
+  <div><span class="kicker">المدرب</span><h1 style="margin:0"><%= ins.name %></h1><p class="muted" style="margin:4px 0"><%= ins.title %></p><% if (ins.is_demo) { %><span class="chip warn">ملف تجريبي — يُستبدل بالمدرب الحقيقي</span><% } %></div>
+</section>
+<section class="container"><% if (ins.bio) { %><div class="card muted" style="white-space:pre-line;margin-bottom:30px"><%= ins.bio %></div><% } %>
+  <h2 style="font-size:1.4rem">دورات المدرب (<%= courses.length %>)</h2>
+  <div class="grid g4"><% courses.forEach(c => { %><%- include('partials/course-card', { c }) %><% }) %></div></section>
+<%- include('partials/foot') %>

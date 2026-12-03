@@ -1,0 +1,37 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem"><%= title %></h1>
+<% if (course.id) { %><div class="row" style="margin-bottom:16px"><a class="btn btn-sm" href="/admin/courses/<%= course.id %>/content">إدارة الوحدات والدروس ←</a><a class="btn btn-sm" href="/course/<%= course.slug %>" target="_blank">معاينة ↗</a></div><% } %>
+<form class="card" method="post" enctype="multipart/form-data" action="<%= course.id ? '/admin/courses/' + course.id + '/edit' : '/admin/courses/new' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="grid g2">
+    <div class="field"><label>اسم الدورة *</label><input class="input" name="title" value="<%= course.title || '' %>" required></div>
+    <div class="field"><label>الاسم بالإنجليزية</label><input class="input" name="title_en" value="<%= course.title_en || '' %>" dir="ltr"></div>
+    <div class="field"><label>القسم *</label><select name="category_id" required><% categories.forEach(c => { %><option value="<%= c.id %>" <%= course.category_id === c.id ? 'selected' : '' %>><%= c.name_ar %></option><% }) %></select></div>
+    <div class="field"><label>المدرب</label><select name="instructor_id" <%= isAdmin ? '' : 'disabled' %>><% instructors.forEach(i => { %><option value="<%= i.id %>" <%= course.instructor_id === i.id ? 'selected' : '' %>><%= i.name %></option><% }) %></select></div>
+    <div class="field"><label>السعر (ر.س شامل الضريبة) *</label><input class="input" type="number" step="0.01" min="0" name="price" value="<%= course.price %>" <%= isAdmin ? '' : 'disabled' %>></div>
+    <div class="field"><label>المستوى</label><select name="level"><% Object.entries(LEVELS).forEach(([k,l]) => { %><option value="<%= k %>" <%= course.level === k ? 'selected' : '' %>><%= l %></option><% }) %></select></div>
+    <div class="field"><label>الرابط المختصر (slug)</label><input class="input" name="slug" value="<%= course.slug || '' %>" dir="ltr"><div class="hint">يُولَّد من الاسم الإنجليزي إن تُرك فارغاً</div></div>
+    <div class="field"><label>درجة النجاح في الاختبار %</label><input class="input" type="number" min="1" max="100" name="pass_score" value="<%= course.pass_score %>"></div>
+  </div>
+  <div class="field"><label>وصف مختصر</label><input class="input" name="short_desc" value="<%= course.short_desc || '' %>" maxlength="300"></div>
+  <div class="field"><label>الوصف التفصيلي</label><textarea name="description" style="min-height:160px"><%= course.description || '' %></textarea></div>
+  <div class="grid g2">
+    <div class="field"><label>ماذا سيتعلم الطالب؟ (سطر لكل نقطة)</label><textarea name="learn"><%= JSON.parse(course.learn || '[]').join('\n') %></textarea></div>
+    <div class="field"><label>متطلبات الدورة (سطر لكل متطلب)</label><textarea name="requirements"><%= JSON.parse(course.requirements || '[]').join('\n') %></textarea></div>
+  </div>
+  <div class="grid g2">
+    <div class="field"><label>صورة الغلاف</label><% if (course.cover) { %><img src="<%= course.cover %>" style="width:200px;border-radius:8px;margin-bottom:6px"><label class="row small"><input type="checkbox" name="remove_cover" value="1"> حذف الصورة الحالية</label><% } else if (course.id) { %><img src="/cover/<%= course.id %>.svg" style="width:200px;border-radius:8px;margin-bottom:6px"><div class="hint">غلاف مولَّد تلقائياً — ارفع صورتك لاستبداله</div><% } %>
+      <input type="file" name="cover" accept=".jpg,.jpeg,.png,.webp"><div class="hint">1200×675 مُفضّل، حتى 5MB</div></div>
+    <div class="field"><label>الفيديو التعريفي المجاني</label>
+      <% if (course.promo_video) { %><div class="hint">الحالي: <%= /^https?:/.test(course.promo_video) ? course.promo_video : 'ملف مرفوع' %></div><label class="row small"><input type="checkbox" name="remove_promo" value="1"> حذف</label><% } %>
+      <input type="file" name="promo" accept=".mp4,.webm,.mov,.m4v"><div class="hint">أو رابط (YouTube أو ملف mp4 بـ https):</div>
+      <input class="input" name="promo_url" dir="ltr" placeholder="https://" value="<%= course.promo_video && /^https?:/.test(course.promo_video) ? course.promo_video : '' %>"></div>
+  </div>
+  <div class="row" style="gap:22px;margin:8px 0 18px">
+    <label class="row small"><input type="checkbox" name="published" value="1" <%= course.published ? 'checked' : '' %> <%= isAdmin ? '' : 'disabled' %>> منشورة للزوار</label>
+    <label class="row small"><input type="checkbox" name="in_subscription" value="1" <%= course.in_subscription ? 'checked' : '' %> <%= isAdmin ? '' : 'disabled' %>> مشمولة بالاشتراك</label>
+  </div>
+  <button class="btn btn-primary">حفظ</button>
+</form>
+<% if (course.id && isAdmin) { %><form method="post" action="/admin/courses/<%= course.id %>/delete" data-confirm="حذف الدورة نهائياً بكل محتواها؟" style="margin-top:16px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">حذف الدورة</button></form><% } %>
+<%- include('_bottom') %>

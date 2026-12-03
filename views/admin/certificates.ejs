@@ -1,0 +1,8 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">إدارة الشهادات</h1>
+<form class="row" style="margin-bottom:16px"><input class="input" style="max-width:300px" name="q" value="<%= q %>" placeholder="رقم الشهادة أو الاسم"><button class="btn btn-sm">بحث</button></form>
+<div class="tbl-wrap"><table class="tbl"><tr><th>الرقم</th><th>الطالب</th><th>الدورة</th><th>التاريخ</th><th>الحالة</th><th></th></tr>
+<% certs.forEach(c => { %><tr><td dir="ltr"><a class="link" href="/certificate/<%= c.code %>" target="_blank"><%= c.code %></a></td><td><%= c.student_name %></td><td class="small"><%= c.course_title %></td><td class="small"><%= c.issued_at.slice(0,10) %></td><td><span class="chip <%= c.revoked ? 'err' : 'ok' %>"><%= c.revoked ? 'ملغاة' : 'معتمدة' %></span></td>
+<td><form method="post" action="/admin/certificates/<%= c.id %>" data-confirm="تأكيد؟" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm <%= c.revoked ? '' : 'btn-danger' %>"><%= c.revoked ? 'استعادة' : 'إلغاء' %></button></form></td></tr><% }) %>
+<% if (!certs.length) { %><tr><td colspan="6" class="muted">لا توجد شهادات</td></tr><% } %></table></div>
+<%- include('_bottom') %>

@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<section class="auth"><div class="auth-box" style="text-align:center">
+  <div style="font-size:3rem;margin-bottom:10px">✦</div>
+  <h1><%= title %></h1>
+  <p class="muted"><%= message %></p>
+  <div class="row" style="justify-content:center;margin-top:20px">
+    <% if (typeof link !== 'undefined' && link) { %><a class="btn btn-primary" href="<%= link.href %>"><%= link.text %></a><% } %>
+    <a class="btn" href="/">الرئيسية</a>
+  </div>
+</div></section>
+<%- include('partials/foot') %>

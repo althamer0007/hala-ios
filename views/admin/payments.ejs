@@ -1,0 +1,6 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">سجل عمليات الدفع</h1><p class="muted small">كل محاولة دفع، وكل تأكيد من البوابة (callback / webhook)، مسجّلة هنا للتدقيق. لا تُخزَّن أي بيانات بطاقات.</p>
+<div class="tbl-wrap"><table class="tbl"><tr><th>#</th><th>الطلب</th><th>البوابة</th><th>المعرف</th><th>الحدث</th><th>الحالة</th><th>المبلغ</th><th>الوقت</th></tr>
+<% payments.forEach(p => { %><tr><td><%= p.id %></td><td><% if (p.order_id) { %><a class="link" href="/admin/orders/<%= p.order_id %>" dir="ltr"><%= p.number %></a><% } %></td><td><%= p.gateway %></td><td class="tiny" dir="ltr"><%= p.gateway_id || '' %></td><td class="small"><%= p.event %></td><td><%= p.status %></td><td><%= p.amount %></td><td class="small"><%= p.created_at %></td></tr><% }) %>
+<% if (!payments.length) { %><tr><td colspan="8" class="muted">لا توجد عمليات</td></tr><% } %></table></div>
+<%- include('_bottom') %>

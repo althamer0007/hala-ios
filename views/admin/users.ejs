@@ -1,0 +1,8 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">الطلاب والمستخدمون (<%= users.length %>)</h1>
+<form class="row" style="margin-bottom:16px"><input class="input" style="max-width:300px" name="q" value="<%= q %>" placeholder="الاسم أو البريد">
+  <select name="role" style="max-width:180px" data-autosubmit><option value="">كل الأدوار</option><option value="student" <%= role==='student'?'selected':'' %>>طالب</option><option value="instructor" <%= role==='instructor'?'selected':'' %>>مدرب</option><option value="admin" <%= role==='admin'?'selected':'' %>>مدير</option></select><button class="btn btn-sm">بحث</button></form>
+<div class="tbl-wrap"><table class="tbl"><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الدورات</th><th>المدفوع</th><th>الحالة</th><th>التسجيل</th><th></th></tr>
+<% users.forEach(u => { %><tr><td><b><%= u.name %></b></td><td class="small" dir="ltr"><%= u.email %></td><td><%= { student: 'طالب', instructor: 'مدرب', admin: 'مدير' }[u.role] %></td><td><%= u.courses %></td><td><%= fmtMoney(u.spent) %></td>
+<td><span class="chip <%= u.status === 'active' ? 'ok' : 'err' %>"><%= u.status === 'active' ? 'نشط' : 'موقوف' %></span></td><td class="small"><%= u.created_at.slice(0,10) %></td><td><a class="btn btn-sm" href="/admin/users/<%= u.id %>">إدارة</a></td></tr><% }) %></table></div>
+<%- include('_bottom') %>

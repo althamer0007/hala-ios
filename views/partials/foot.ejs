@@ -1,0 +1,19 @@
+</main>
+<footer class="ftr">
+  <div class="container">
+    <div class="ftr-grid">
+      <div>
+        <a href="/" class="logo" style="margin-bottom:14px"><span class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h5v-5h5v-5h5V5"/></svg></span><span>مهارة<small>MAHARA</small></span></a>
+        <p class="muted small" style="max-width:320px">منصة تعليمية عربية تساعدك تتعلم المهارات المطلوبة اليوم، بأسلوب عملي وشهادة إتمام قابلة للتحقق.</p>
+        <div class="pay-badges"><span>mada</span><span>VISA</span><span>Mastercard</span><span> Pay</span></div>
+      </div>
+      <div><h4>المنصة</h4><a href="/courses">جميع الدورات</a><a href="/pricing">الاشتراكات</a><a href="/instructors">المدربون</a><a href="/verify">التحقق من شهادة</a></div>
+      <div><h4>الدعم</h4><a href="/about">من نحن</a><a href="/contact">اتصل بنا</a><a href="/faq">الأسئلة الشائعة</a><a href="/refund">سياسة الاسترجاع</a></div>
+      <div><h4>قانوني</h4><a href="/privacy">سياسة الخصوصية</a><a href="/terms">الشروط والأحكام</a><a href="/lang/<%= lang === 'ar' ? 'en' : 'ar' %>"><%= lang === 'ar' ? 'English' : 'العربية' %></a></div>
+    </div>
+    <div class="ftr-bottom"><span>© <%= new Date().getFullYear() %> مهارة MAHARA — <%= t('rights') %></span><span>تعلم مهارة اليوم، واصنع مستقبلك بكرة</span></div>
+  </div>
+</footer>
+<script src="/static/js/app.js?v=1"></script>
+</body>
+</html>

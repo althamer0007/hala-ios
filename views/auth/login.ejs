@@ -1,0 +1,10 @@
+<%- include('../partials/head') %>
+<section class="auth"><form class="auth-box" method="post" action="/login">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="next" value="<%= next %>">
+  <h1>أهلاً بعودتك</h1><p class="muted small">سجّل دخولك لمتابعة التعلم</p>
+  <div class="field"><label>البريد الإلكتروني</label><input class="input" type="email" name="email" value="<%= email %>" required autocomplete="email" dir="ltr"></div>
+  <div class="field"><label>كلمة المرور</label><input class="input" type="password" name="password" required autocomplete="current-password" dir="ltr"></div>
+  <button class="btn btn-primary btn-block">تسجيل الدخول</button>
+  <div class="row between small" style="margin-top:16px"><a class="link" href="/forgot">نسيت كلمة المرور؟</a><span class="muted">جديد؟ <a class="link" href="/register<%= next ? '?next=' + encodeURIComponent(next) : '' %>">أنشئ حساباً</a></span></div>
+</form></section>
+<%- include('../partials/foot') %>

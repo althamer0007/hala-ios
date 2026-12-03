@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<div class="container dash"><%- include('_nav') %>
+<div><h1 style="font-size:1.8rem">اشتراكي</h1>
+  <% if (sub) { %>
+    <div class="card">
+      <div class="row between"><h3 style="margin:0"><%= sub.plan_name %></h3><span class="chip <%= sub.status === 'active' ? 'ok' : 'warn' %>"><%= sub.status === 'active' ? 'فعّال' : 'ملغى — يعمل حتى نهاية الفترة' %></span></div>
+      <p class="muted small">ينتهي في <%= sub.ends_at.slice(0,10) %>. لا يوجد تجديد تلقائي ولن يُخصم أي مبلغ دون موافقتك.</p>
+      <% if (sub.status === 'active') { %><form method="post" action="/subscription/cancel" data-confirm="تأكيد إلغاء الاشتراك؟ سيبقى وصولك حتى <%= sub.ends_at.slice(0,10) %>."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">إلغاء الاشتراك</button></form><% } %>
+    </div>
+  <% } else { %><div class="empty">ليس لديك اشتراك فعّال.</div><% } %>
+  <h3 style="margin-top:26px">تجديد أو شراء باقة</h3>
+  <div class="grid g2"><% plans.forEach(p => { %><div class="card"><b><%= p.name %></b><div class="price" style="margin:6px 0"><%= fmtMoney(p.price) %> <span class="small muted">/ <%= p.days %> يوم</span></div>
+    <form method="post" action="/plan/<%= p.id %>/subscribe"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-primary"><%= sub ? 'تمديد' : 'اشترك' %></button></form></div><% }) %></div>
+  <% if (history.length) { %><h3 style="margin-top:26px">السجل</h3><div class="tbl-wrap"><table class="tbl"><tr><th>الباقة</th><th>من</th><th>إلى</th><th>الحالة</th></tr>
+    <% history.forEach(h => { %><tr><td><%= h.plan_name %></td><td><%= h.starts_at.slice(0,10) %></td><td><%= h.ends_at.slice(0,10) %></td><td><%= h.status %></td></tr><% }) %></table></div><% } %>
+</div></div>
+<%- include('../partials/foot') %>

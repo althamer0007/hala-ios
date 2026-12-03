@@ -1,0 +1,18 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">المدربون</h1>
+<div class="grid" style="grid-template-columns:1.4fr 1fr;align-items:start" id="ig">
+<div class="tbl-wrap"><table class="tbl"><tr><th>المدرب</th><th>حساب الدخول</th><th>الدورات</th><th></th></tr>
+<% list.forEach(i => { %><tr><td><b><%= i.name %></b> <% if (i.is_demo) { %><span class="chip warn">تجريبي</span><% } %><div class="tiny dim"><%= i.title %></div></td><td class="small" dir="ltr"><%= i.email || '—' %></td><td><%= i.n %></td>
+<td style="white-space:nowrap"><a class="btn btn-sm" href="?edit=<%= i.id %>">تعديل</a> <form method="post" action="/admin/instructors/<%= i.id %>/delete" data-confirm="حذف المدرب؟" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">✕</button></form></td></tr><% }) %></table></div>
+<form class="card" method="post" action="/admin/instructors" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="<%= csrf %>">
+  <h3><%= edit ? 'تعديل: ' + edit.name : 'مدرب جديد' %></h3><% if (edit) { %><input type="hidden" name="id" value="<%= edit.id %>"><% } %>
+  <div class="field"><label>الاسم</label><input class="input" name="name" value="<%= edit ? edit.name : '' %>" required></div>
+  <div class="field"><label>المسمى</label><input class="input" name="title" value="<%= edit ? edit.title || '' : '' %>"></div>
+  <div class="field"><label>نبذة</label><textarea name="bio"><%= edit ? edit.bio || '' : '' %></textarea></div>
+  <div class="field"><label>بريد حساب المدرب (اختياري)</label><input class="input" type="email" name="email" dir="ltr" value="<%= edit ? edit.email || '' : '' %>"><div class="hint">يربط المدرب بحساب موجود ويمنحه لوحة مدرب لإدارة محتوى دوراته</div></div>
+  <div class="field"><label>الصورة</label><input type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp"></div>
+  <label class="row small" style="margin-bottom:12px"><input type="checkbox" name="is_demo" value="1" <%= edit && edit.is_demo ? 'checked' : '' %>> ملف تجريبي (تظهر علامة «تجريبي»)</label>
+  <button class="btn btn-primary">حفظ</button> <% if (edit) { %><a class="btn btn-sm" href="/admin/instructors">إلغاء</a><% } %>
+</form></div>
+<style>@media(max-width:1000px){#ig{grid-template-columns:1fr!important}}</style>
+<%- include('_bottom') %>

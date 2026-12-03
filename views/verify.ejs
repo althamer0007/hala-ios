@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<section class="auth"><div class="auth-box" style="width:min(560px,92vw)">
+  <span class="kicker">التحقق من الشهادات</span><h1>تحقق من صحة شهادة</h1>
+  <p class="muted small">أدخل رقم الشهادة المطبوع عليها (مثال: MH-1A2B3-C4D5E)</p>
+  <form method="get" action="/verify" class="row" style="flex-wrap:nowrap"><input class="input" name="code" value="<%= code %>" placeholder="MH-XXXXX-XXXXX" dir="ltr" required><button class="btn btn-primary">تحقق</button></form>
+  <% if (searched) { %>
+    <% if (cert && !cert.revoked) { %>
+      <div class="alert ok" style="margin-top:20px"><b>✓ شهادة صحيحة</b>
+        <div class="small" style="margin-top:8px">الاسم: <b><%= cert.student_name %></b><br>الدورة: <b><%= cert.course_title %></b><br>تاريخ الإتمام: <%= cert.issued_at.slice(0,10) %><br>الرقم: <span dir="ltr"><%= cert.code %></span></div>
+        <a class="link small" href="/certificate/<%= cert.code %>">عرض الشهادة</a></div>
+    <% } else if (cert && cert.revoked) { %>
+      <div class="alert err" style="margin-top:20px"><b>هذه الشهادة ملغاة</b> ولم تعد معتمدة.</div>
+    <% } else { %>
+      <div class="alert err" style="margin-top:20px"><b>لا توجد شهادة بهذا الرقم.</b> تأكد من كتابة الرقم بشكل صحيح.</div>
+    <% } %>
+  <% } %>
+</div></section>
+<%- include('partials/foot') %>

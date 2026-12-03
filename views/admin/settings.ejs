@@ -1,0 +1,23 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">الإعدادات</h1>
+<div class="grid g2" style="align-items:start">
+<form class="card" method="post" action="/admin/settings"><input type="hidden" name="_csrf" value="<%= csrf %>"><h3>بيانات الفوترة والتواصل</h3>
+  <div class="field"><label>اسم البائع (يظهر في الفاتورة)</label><input class="input" name="seller_name" value="<%= s.seller_name %>"></div>
+  <div class="field"><label>الرقم الضريبي (15 رقم)</label><input class="input" name="vat_number" value="<%= s.vat_number %>" dir="ltr"></div>
+  <div class="field"><label>نسبة الضريبة %</label><input class="input" type="number" name="vat_rate" value="<%= s.vat_rate %>"></div>
+  <div class="field"><label>بريد التواصل</label><input class="input" name="contact_email" value="<%= s.contact_email %>" dir="ltr"></div>
+  <div class="field"><label>جوال التواصل</label><input class="input" name="contact_phone" value="<%= s.contact_phone %>" dir="ltr"></div>
+  <button class="btn btn-primary">حفظ</button></form>
+<div>
+  <div class="card"><h3>بوابة الدفع</h3>
+    <p class="small">الوضع الحالي: <b><%= mode === 'moyasar' ? 'ميسّر (Moyasar)' : mode === 'simulator' ? 'محاكاة تطوير' : 'معطّل' %></b></p>
+    <p class="small muted">المفاتيح تُضاف في ملف <code>.env</code> على الخادم فقط (ليست في الواجهة):</p>
+    <pre class="small" style="background:#000;padding:12px;border-radius:10px;overflow:auto" dir="ltr">MOYASAR_PUBLISHABLE_KEY=pk_test_...
+MOYASAR_SECRET_KEY=sk_test_...
+MOYASAR_WEBHOOK_SECRET=كلمة-سرية-طويلة</pre>
+    <p class="small muted">رابط الـ Webhook الذي تضعه في لوحة ميسّر:</p><code dir="ltr" class="small"><%= webhookUrl %></code></div>
+  <div class="card"><h3>النسخ الاحتياطي</h3><p class="small muted">نسخة كاملة من قاعدة البيانات. يُحتفظ بآخر 14 نسخة. للنسخ اليومي التلقائي أضف <code>npm run backup</code> إلى cron.</p>
+    <form method="post" action="/admin/backup"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-primary">إنشاء نسخة الآن</button></form>
+    <% backups.forEach(b => { %><div class="row between small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span dir="ltr"><%= b %></span><a class="link" href="/admin/backup/<%= b %>">تحميل</a></div><% }) %></div>
+</div></div>
+<%- include('_bottom') %>

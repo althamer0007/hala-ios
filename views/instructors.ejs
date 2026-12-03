@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<section class="page-head container"><span class="kicker">فريق التدريب</span><h1>المدربون</h1><p class="muted">نخبة المدربين في مهارة. الملفات المعلَّمة «تجريبي» مؤقتة إلى أن يُضاف المدربون الحقيقيون.</p></section>
+<section class="container grid g3">
+<% instructors.forEach(i => { %>
+  <a class="card reveal" href="/instructor/<%= i.id %>" style="display:flex;gap:16px;align-items:center">
+    <% if (i.avatar) { %><img src="<%= i.avatar %>" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover"><% } else { %><span class="avatar" style="width:72px;height:72px;font-size:1.6rem;flex:none"><%= i.name.trim()[0] %></span><% } %>
+    <div><b><%= i.name %></b><div class="small muted"><%= i.title %></div><div class="row" style="margin-top:6px;gap:6px"><span class="chip b"><%= i.n %> دورة</span><% if (i.is_demo) { %><span class="chip warn">تجريبي</span><% } %></div></div>
+  </a>
+<% }) %>
+</section>
+<%- include('partials/foot') %>

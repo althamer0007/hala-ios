@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+<section class="page-head container" style="max-width:720px"><span class="kicker">الخطوة 2 من 2</span><h1>الدفع الآمن</h1><p class="muted">الطلب <b dir="ltr"><%= order.number %></b> — المبلغ <b><%= fmtMoney(order.total) %></b></p></section>
+<section class="container" style="max-width:720px">
+<% if (mode === 'moyasar') { %>
+  <% if (moyasar.isTest) { %><div class="alert warn small"><b>وضع الاختبار:</b> لن يُخصم أي مبلغ حقيقي. استخدم بطاقات الاختبار من توثيق ميسّر.</div><% } %>
+  <div class="card">
+    <link rel="stylesheet" href="https://cdn.moyasar.com/mpf/<%= moyasar.version %>/moyasar.css">
+    <div class="mysr-form"></div>
+    <script src="https://cdn.moyasar.com/mpf/<%= moyasar.version %>/moyasar.js"></script>
+    <script>
+      (function(){
+        var methods = ['creditcard']; <% if (moyasar.applePay) { %>methods.unshift('applepay');<% } %> <% if (moyasar.stcPay) { %>methods.push('stcpay');<% } %>
+        var cfg = {
+          element: '.mysr-form',
+          amount: <%= Math.round(order.total * 100) %>,
+          currency: 'SAR',
+          description: 'MAHARA order <%= order.number %>',
+          publishable_api_key: <%- JSON.stringify(moyasar.pk) %>,
+          callback_url: <%- JSON.stringify(moyasar.callback) %>,
+          methods: methods,
+          supported_networks: ['mada', 'visa', 'mastercard'],
+          language: <%- JSON.stringify(lang) %>,
+          metadata: { order_id: '<%= order.id %>', order_number: '<%= order.number %>' },
+          on_completing: function (payment) {
+            return fetch('/pay/<%= order.number %>/record', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-csrf-token': document.querySelector('meta[name=csrf]').content }, body: JSON.stringify({ id: payment.id }) }).catch(function(){});
+          }
+        };
+        if (methods.indexOf('applepay') > -1) cfg.apple_pay = { country: 'SA', label: 'MAHARA', validate_merchant_url: 'https://api.moyasar.com/v1/applepay/initiate' };
+        Moyasar.init(cfg);
+      })();
+    </script>
+    <p class="tiny dim" style="text-align:center;margin-top:14px">🔒 تُعالج بيانات البطاقة مباشرة لدى ميسّر ولا تمر بخوادمنا. تُفتح الدورة بعد تأكيد الخادم لحالة الدفع.</p>
+  </div>
+<% } else if (mode === 'simulator') { %>
+  <div class="sim">
+    <span class="chip warn">بوابة محاكاة — للتطوير فقط</span>
+    <h2 style="font-size:1.4rem;margin-top:12px">لم تُضف مفاتيح ميسّر بعد</h2>
+    <p class="muted small">هذه الصفحة تحاكي نتيجة الدفع لتجربة رحلة الشراء كاملة دون أموال حقيقية. التنفيذ يتم في الخادم (وليس من المتصفح)، وتختفي هذه الصفحة تلقائياً عند إضافة مفاتيح ميسّر أو في وضع الإنتاج.</p>
+    <div class="row">
+      <form method="post" action="/pay/<%= order.number %>/simulate"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="result" value="success"><button class="btn btn-primary">محاكاة دفع ناجح (مدى)</button></form>
+      <form method="post" action="/pay/<%= order.number %>/simulate"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="result" value="fail"><button class="btn btn-danger">محاكاة رفض البطاقة</button></form>
+    </div>
+  </div>
+<% } else { %>
+  <div class="alert err">الدفع غير مفعّل حالياً. تواصل مع الإدارة.</div>
+<% } %>
+  <div class="card small muted"><b style="color:var(--text)">محتوى الطلب:</b> <%= items.map(i => i.title).join('، ') %></div>
+</section>
+<%- include('partials/foot') %>

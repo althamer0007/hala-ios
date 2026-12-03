@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="<%= lang %>" dir="<%= dir %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= typeof title !== 'undefined' ? title : 'مهارة MAHARA' %></title>
+<meta name="description" content="<%= (meta && meta.description) || 'مهارة MAHARA — منصة تعليمية عربية لدورات الذكاء الاصطناعي وصناعة الألعاب والمحتوى والمال والأعمال ومهارات العمل.' %>">
+<meta name="csrf" content="<%= csrf %>">
+<meta name="theme-color" content="#06060b">
+<meta property="og:title" content="<%= typeof title !== 'undefined' ? title : 'مهارة MAHARA' %>">
+<meta property="og:description" content="<%= (meta && meta.description) || 'تعلم مهارة اليوم، واصنع مستقبلك بكرة' %>">
+<meta property="og:image" content="<%= baseUrl %><%= (meta && meta.image) || '/static/img/og.svg' %>">
+<meta property="og:type" content="website">
+<link rel="canonical" href="<%= baseUrl %><%= path %>">
+<link rel="icon" href="/static/img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css?v=1">
+<style>h1,h2,.logo,.price,.stats b,.kpi b{font-family:'Tajawal',var(--font)}</style>
+</head>
+<body>
+<% if (announcement) { %><div class="announce"><%= announcement.title %><% if (announcement.body) { %> — <%= announcement.body %><% } %><% if (announcement.link) { %> · <a href="<%= announcement.link %>">التفاصيل</a><% } %></div><% } %>
+<header class="hdr">
+  <div class="container">
+    <a href="/" class="logo" aria-label="مهارة MAHARA">
+      <span class="logo-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h5v-5h5v-5h5V5"/><path d="M18 2l.9 2.1L21 5l-2.1.9L18 8l-.9-2.1L15 5l2.1-.9z" fill="#fff" stroke="none"/></svg></span>
+      <span>مهارة<small>MAHARA</small></span>
+    </a>
+    <nav class="nav">
+      <a href="/" class="<%= path === '/' ? 'on' : '' %>"><%= t('home') %></a>
+      <a href="/courses" class="<%= path.startsWith('/course') ? 'on' : '' %>"><%= t('courses') %></a>
+      <a href="/pricing" class="<%= path === '/pricing' ? 'on' : '' %>"><%= t('pricing') %></a>
+      <a href="/instructors" class="<%= path.startsWith('/instructor') ? 'on' : '' %>"><%= t('instructors') %></a>
+      <a href="/verify" class="<%= path === '/verify' ? 'on' : '' %>"><%= t('verify') %></a>
+    </nav>
+    <form class="hdr-search" action="/courses" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input name="q" placeholder="<%= t('search_ph') %>" aria-label="بحث">
+    </form>
+    <div class="hdr-actions">
+      <a class="icon-btn lang-btn" href="/lang/<%= lang === 'ar' ? 'en' : 'ar' %>" title="Language" style="font-weight:800;font-size:.8rem"><%= lang === 'ar' ? 'EN' : 'ع' %></a>
+      <a class="icon-btn" href="/cart" aria-label="<%= t('cart') %>">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+        <% if (cartCount) { %><span class="badge-dot"><%= cartCount %></span><% } %>
+      </a>
+      <% if (user) { %>
+        <div class="menu">
+          <button class="icon-btn" data-menu aria-label="الحساب" style="padding:0;border:0">
+            <% if (user.avatar) { %><img class="avatar" src="<%= user.avatar %>" alt=""><% } else { %><span class="avatar"><%= user.name.trim()[0] %></span><% } %>
+          </button>
+          <div class="menu-pop">
+            <div style="padding:8px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px"><b><%= user.name %></b><div class="tiny muted"><%= user.email %></div></div>
+            <a href="/dashboard"><%= t('dashboard') %></a>
+            <a href="/dashboard/courses">دوراتي</a>
+            <a href="/dashboard/certificates">شهاداتي</a>
+            <% if (user.role !== 'student') { %><a href="/admin"><%= user.role === 'admin' ? t('admin') : 'لوحة المدرب' %></a><% } %>
+            <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button><%= t('logout') %></button></form>
+          </div>
+        </div>
+      <% } else { %>
+        <a class="btn btn-sm" href="/login"><%= t('login') %></a>
+        <a class="btn btn-sm btn-primary" href="/register" style="display:none" id="reg-btn"><%= t('register') %></a>
+        <style>@media(min-width:640px){#reg-btn{display:inline-flex!important}}</style>
+      <% } %>
+      <button class="icon-btn burger" data-burger aria-label="القائمة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<% if (flash && flash.length) { %><div class="flashes"><% flash.forEach(f => { %><div class="flash <%= f.type %>"><%= f.msg %></div><% }) %></div><% } %>
+<main>

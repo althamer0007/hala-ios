@@ -1,0 +1,10 @@
+<div class="card" style="display:grid;grid-template-columns:160px 1fr auto;gap:18px;align-items:center;margin-bottom:12px">
+  <img src="/cover/<%= c.id %>.svg" alt="" style="border-radius:10px;aspect-ratio:16/9;object-fit:cover">
+  <div><b><%= c.title %></b><div class="tiny muted"><%= c.instructor_name %> · <%= c.enrollment.source === 'subscription' ? 'عبر الاشتراك' : c.enrollment.source === 'admin' ? 'منحة من الإدارة' : 'مشتراة' %></div>
+    <div class="row" style="flex-wrap:nowrap;margin-top:8px"><div class="bar" style="flex:1"><i style="width:<%= c.progress.percent %>%"></i></div><span class="small"><%= c.progress.percent %>%</span></div>
+    <% if (c.locked) { %><span class="chip warn" style="margin-top:6px">انتهى الاشتراك — جدّد للوصول</span><% } %></div>
+  <div class="row" style="flex-direction:column;align-items:stretch">
+    <% if (c.cert) { %><a class="btn btn-sm" href="/certificate/<%= c.cert.code %>">🎓 الشهادة</a><% } %>
+    <a class="btn btn-sm btn-primary" href="<%= c.locked ? '/pricing' : '/learn/' + c.slug %>"><%= c.locked ? 'تجديد' : c.progress.done ? 'أكمل' : 'ابدأ' %></a>
+  </div>
+</div>

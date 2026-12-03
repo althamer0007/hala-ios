@@ -1,0 +1,12 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">تقارير المبيعات</h1>
+<div class="grid g2">
+  <div><div class="row between"><h3>شهري (آخر 12 شهر)</h3><a class="btn btn-sm" href="?csv=monthly">تصدير CSV</a></div>
+    <div class="tbl-wrap"><table class="tbl"><tr><th>الشهر</th><th>الطلبات</th><th>الإيراد</th><th>الضريبة</th></tr><% monthly.forEach(r => { %><tr><td><%= r.k %></td><td><%= r.n %></td><td><%= fmtMoney(r.s) %></td><td><%= fmtMoney(r.vat.toFixed(2)) %></td></tr><% }) %></table></div></div>
+  <div><div class="row between"><h3>يومي (آخر 30 يوم)</h3><a class="btn btn-sm" href="?csv=daily">تصدير CSV</a></div>
+    <div class="tbl-wrap" style="max-height:520px"><table class="tbl"><tr><th>اليوم</th><th>الطلبات</th><th>الإيراد</th><th>الضريبة</th></tr><% daily.forEach(r => { %><tr><td><%= r.k %></td><td><%= r.n %></td><td><%= fmtMoney(r.s) %></td><td><%= fmtMoney(r.vat.toFixed(2)) %></td></tr><% }) %></table></div></div>
+</div>
+<h3 style="margin-top:24px">المبيعات حسب المنتج</h3>
+<div class="tbl-wrap"><table class="tbl"><tr><th>المنتج</th><th>عدد المبيعات</th><th>الإيراد (قبل الخصم)</th></tr><% byCourse.forEach(r => { %><tr><td><%= r.title %></td><td><%= r.n %></td><td><%= fmtMoney(r.s) %></td></tr><% }) %>
+<% if (!byCourse.length) { %><tr><td colspan="3" class="muted">لا توجد مبيعات</td></tr><% } %></table></div>
+<%- include('_bottom') %>

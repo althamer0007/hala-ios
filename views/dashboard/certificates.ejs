@@ -1,0 +1,12 @@
+<%- include('../partials/head') %>
+<div class="container dash"><%- include('_nav') %>
+<div>
+  <h1 style="font-size:1.8rem">شهاداتي</h1>
+  <% if (!certs.length) { %><div class="empty">لا توجد شهادات بعد. أكمل دروس أي دورة واجتز اختبارها لتحصل على شهادتك.</div><% } %>
+  <div class="grid g2"><% certs.forEach(c => { %>
+    <div class="card"><span class="chip <%= c.revoked ? 'err' : 'ok' %>"><%= c.revoked ? 'ملغاة' : 'معتمدة' %></span><h3 style="margin-top:10px"><%= c.course_title %></h3>
+      <div class="small muted">تاريخ الإتمام: <%= c.issued_at.slice(0,10) %><br>الرقم: <span dir="ltr"><%= c.code %></span></div>
+      <div class="row" style="margin-top:12px"><a class="btn btn-sm btn-primary" href="/certificate/<%= c.code %>">عرض / تحميل PDF</a><button class="btn btn-sm" data-copy="<%= baseUrl %>/verify?code=<%= c.code %>">نسخ رابط التحقق</button></div></div>
+  <% }) %></div>
+</div></div>
+<%- include('../partials/foot') %>

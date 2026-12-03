@@ -1,0 +1,8 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">الطلبات والمدفوعات</h1>
+<form class="row" style="margin-bottom:16px"><input class="input" style="max-width:300px" name="q" value="<%= q %>" placeholder="رقم الطلب، الاسم، البريد">
+  <select name="status" style="max-width:180px" data-autosubmit><option value="">كل الحالات</option><% [['paid','مدفوع'],['pending','بانتظار'],['failed','فشل'],['refunded','مسترد']].forEach(([k,l]) => { %><option value="<%= k %>" <%= status===k?'selected':'' %>><%= l %></option><% }) %></select><button class="btn btn-sm">بحث</button></form>
+<div class="tbl-wrap"><table class="tbl"><tr><th>الرقم</th><th>العميل</th><th>المجموع</th><th>الخصم</th><th>الإجمالي</th><th>البوابة</th><th>الحالة</th><th>التاريخ</th></tr>
+<% orders.forEach(o => { %><tr><td><a class="link" href="/admin/orders/<%= o.id %>" dir="ltr"><%= o.number %></a></td><td><%= o.user_name %><div class="tiny dim"><%= o.email %></div></td><td><%= fmtMoney(o.subtotal) %></td><td><%= o.discount ? fmtMoney(o.discount) + ' (' + o.coupon_code + ')' : '—' %></td><td><b><%= fmtMoney(o.total) %></b></td><td class="small"><%= o.gateway %></td><td><%- include('_status', { s: o.status }) %></td><td class="small"><%= o.created_at.slice(0,16) %></td></tr><% }) %>
+<% if (!orders.length) { %><tr><td colspan="8" class="muted">لا توجد طلبات</td></tr><% } %></table></div>
+<%- include('_bottom') %>

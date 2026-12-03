@@ -1,0 +1,15 @@
+<aside class="side-nav">
+  <div style="display:flex;gap:10px;align-items:center;padding:10px 12px 14px">
+    <% if (user.avatar) { %><img class="avatar" src="<%= user.avatar %>" alt=""><% } else { %><span class="avatar"><%= user.name.trim()[0] %></span><% } %>
+    <div><b class="small"><%= user.name %></b><div class="tiny muted"><%= user.role === 'admin' ? 'مدير' : user.role === 'instructor' ? 'مدرب' : 'طالب' %></div></div>
+  </div>
+  <a href="/dashboard" class="<%= tab === 'home' ? 'on' : '' %>">الرئيسية</a>
+  <a href="/dashboard/courses" class="<%= tab === 'courses' ? 'on' : '' %>">دوراتي</a>
+  <a href="/dashboard/certificates" class="<%= tab === 'certificates' ? 'on' : '' %>">الشهادات</a>
+  <a href="/dashboard/favorites" class="<%= tab === 'favorites' ? 'on' : '' %>">المفضلة</a>
+  <a href="/dashboard/orders" class="<%= tab === 'orders' ? 'on' : '' %>">سجل المشتريات</a>
+  <a href="/dashboard/subscription" class="<%= tab === 'subscription' ? 'on' : '' %>">اشتراكي</a>
+  <div class="sep"></div>
+  <a href="/dashboard/profile" class="<%= tab === 'profile' ? 'on' : '' %>">تعديل الحساب</a>
+  <% if (user.role !== 'student') { %><a href="/admin"><%= user.role === 'admin' ? 'لوحة الإدارة' : 'لوحة المدرب' %></a><% } %>
+</aside>

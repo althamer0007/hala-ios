@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<section class="page-head container"><span class="kicker">الخطوة 1 من 2</span><h1>إتمام الطلب</h1></section>
+<section class="container" style="max-width:720px">
+  <div class="card">
+    <% items.forEach(i => { %><div class="row between" style="padding:10px 0;border-bottom:1px solid var(--line)"><span><%= i.title %></span><b><%= fmtMoney(i.price) %></b></div><% }) %>
+    <div class="row between small" style="margin-top:12px"><span class="muted">المجموع</span><span><%= fmtMoney(subtotal) %></span></div>
+    <% if (discount) { %><div class="row between small" style="color:var(--ok)"><span>خصم الكوبون <%= coupon %></span><span>− <%= fmtMoney(discount) %></span></div><% } %>
+    <div class="row between small"><span class="muted">منها ضريبة القيمة المضافة</span><span><%= fmtMoney(vat) %></span></div>
+    <div class="row between" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><b>الإجمالي المستحق</b><b class="price"><%= fmtMoney(total) %></b></div>
+  </div>
+  <form class="card" method="post" action="/checkout">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <p class="small muted">الحساب: <b style="color:var(--text)"><%= user.name %></b> — <%= user.email %>. ستُفتح الدورات لهذا الحساب بعد تأكيد الدفع.</p>
+    <label class="row small muted" style="flex-wrap:nowrap;margin-bottom:16px"><input type="checkbox" name="agree" value="1" required> أوافق على <a class="link" href="/terms" target="_blank">الشروط</a> و<a class="link" href="/refund" target="_blank">سياسة الاسترجاع</a></label>
+    <button class="btn btn-primary btn-block"><%= total === 0 ? 'تأكيد الطلب المجاني' : 'المتابعة للدفع — ' + fmtMoney(total) %></button>
+    <div class="pay-badges" style="justify-content:center;margin-top:14px"><span>mada</span><span>VISA</span><span>Mastercard</span><span> Pay</span></div>
+  </form>
+</section>
+<%- include('partials/foot') %>

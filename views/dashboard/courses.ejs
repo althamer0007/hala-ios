@@ -1,0 +1,12 @@
+<%- include('../partials/head') %>
+<div class="container dash"><%- include('_nav') %>
+<div>
+  <h1 style="font-size:1.8rem">دوراتي</h1>
+  <div class="row" style="margin-bottom:18px">
+    <a class="btn btn-sm <%= f === 'all' ? 'btn-primary' : '' %>" href="/dashboard/courses">الكل</a>
+    <a class="btn btn-sm <%= f === 'progress' ? 'btn-primary' : '' %>" href="/dashboard/courses?f=progress">قيد التعلم</a>
+    <a class="btn btn-sm <%= f === 'completed' ? 'btn-primary' : '' %>" href="/dashboard/courses?f=completed">المكتملة</a>
+  </div>
+  <% if (courses.length) { courses.forEach(c => { %><%- include('_course-row', { c }) %><% }) } else { %><div class="empty">لا توجد دورات هنا.</div><% } %>
+</div></div>
+<%- include('../partials/foot') %>

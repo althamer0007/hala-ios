@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+<section class="page-head container">
+  <span class="kicker"><%= t('courses') %></span>
+  <h1><%= curCat ? (lang === 'en' ? curCat.name_en : curCat.name_ar) : (q ? 'نتائج البحث عن «' + q + '»' : 'جميع الدورات') %></h1>
+  <p class="muted"><%= courses.length %> دورة</p>
+</section>
+<section class="container layout-side">
+  <form class="filters" action="/courses" method="get">
+    <h4>بحث</h4>
+    <input class="input" name="q" value="<%= q %>" placeholder="اسم الدورة، المجال، المدرب">
+    <h4>المجال</h4>
+    <label class="opt"><input type="radio" name="category" value="" data-autosubmit <%= !query.category ? 'checked' : '' %>> <%= t('all') %></label>
+    <% categories.forEach(c => { %><label class="opt"><input type="radio" name="category" value="<%= c.slug %>" data-autosubmit <%= query.category === c.slug ? 'checked' : '' %>> <%= lang === 'en' ? c.name_en : c.name_ar %></label><% }) %>
+    <h4>مستوى الصعوبة</h4>
+    <label class="opt"><input type="radio" name="level" value="" data-autosubmit <%= !query.level ? 'checked' : '' %>> <%= t('all') %></label>
+    <% Object.entries(LEVELS).forEach(([k, l]) => { %><label class="opt"><input type="radio" name="level" value="<%= k %>" data-autosubmit <%= query.level === k ? 'checked' : '' %>> <%= l %></label><% }) %>
+    <h4>المدرب</h4>
+    <select name="instructor" data-autosubmit><option value="">كل المدربين</option><% instructors.forEach(i => { %><option value="<%= i.id %>" <%= String(query.instructor) === String(i.id) ? 'selected' : '' %>><%= i.name %></option><% }) %></select>
+    <h4>السعر (ر.س)</h4>
+    <div class="row" style="flex-wrap:nowrap"><input class="input" type="number" min="0" name="min" placeholder="من" value="<%= query.min || '' %>"><input class="input" type="number" min="0" name="max" placeholder="إلى" value="<%= query.max || '' %>"></div>
+    <label class="opt" style="margin-top:10px"><input type="checkbox" name="sub" value="1" data-autosubmit <%= query.sub === '1' ? 'checked' : '' %>> ضمن الاشتراك فقط</label>
+    <input type="hidden" name="sort" value="<%= sort %>">
+    <button class="btn btn-primary btn-block" style="margin-top:14px">تطبيق</button>
+    <a class="btn btn-block btn-sm" style="margin-top:8px" href="/courses">مسح الفلاتر</a>
+  </form>
+  <div>
+    <form class="row between" style="margin-bottom:18px" method="get" action="/courses">
+      <% ['q','category','level','instructor','min','max','sub'].forEach(k => { if (query[k]) { %><input type="hidden" name="<%= k %>" value="<%= query[k] %>"><% } }) %>
+      <span class="muted small">ترتيب حسب:</span>
+      <select name="sort" data-autosubmit style="width:auto;min-width:200px">
+        <% [['bestselling','الأكثر مبيعاً'],['newest','الأحدث'],['rating','الأعلى تقييماً'],['price_asc','الأقل سعراً'],['price_desc','الأعلى سعراً']].forEach(([k,l]) => { %><option value="<%= k %>" <%= sort === k ? 'selected' : '' %>><%= l %></option><% }) %>
+      </select>
+    </form>
+    <% if (courses.length) { %>
+      <div class="grid g3"><% courses.forEach(c => { %><%- include('partials/course-card', { c }) %><% }) %></div>
+    <% } else { %>
+      <div class="empty">لا توجد دورات مطابقة. جرّب كلمات أخرى أو امسح الفلاتر.</div>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/foot') %>

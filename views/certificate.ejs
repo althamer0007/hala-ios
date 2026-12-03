@@ -1,0 +1,47 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %></title>
+<meta name="description" content="شهادة إتمام من منصة مهارة MAHARA — رقم <%= cert.code %>">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Tajawal:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#0b0b12;font-family:'IBM Plex Sans Arabic',sans-serif;color:#141420;display:flex;flex-direction:column;align-items:center;padding:30px 10px;min-height:100vh}
+.bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;justify-content:center}.bar a,.bar button{padding:10px 20px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.bar .p{background:linear-gradient(120deg,#8b5cf6,#3b82f6);border:0}
+.cert{width:min(1100px,96vw);aspect-ratio:1.414;background:#fff;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.6);container-type:inline-size}
+.cert::before{content:"";position:absolute;inset:2.2cqw;border:.25cqw solid #6d28d9;border-radius:.6cqw}
+.cert::after{content:"";position:absolute;inset:2.9cqw;border:.08cqw solid #c4b5fd}
+.corner{position:absolute;width:30cqw;height:30cqw;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#3b82f6);opacity:.95}
+.c1{top:-17cqw;left:-17cqw}.c2{bottom:-19cqw;right:-15cqw;opacity:.18}
+.in{position:absolute;inset:6cqw 8cqw;display:flex;flex-direction:column;align-items:center;text-align:center}
+.logo{display:flex;align-items:center;gap:1cqw;font-family:Tajawal;font-weight:900;font-size:2.4cqw;color:#1e1b4b}
+.logo i{width:4cqw;height:4cqw;border-radius:1.1cqw;background:linear-gradient(135deg,#8b5cf6,#3b82f6);display:grid;place-items:center}
+h1{font-family:Tajawal;font-weight:900;font-size:5cqw;margin:2.6cqw 0 0;color:#1e1b4b;letter-spacing:-.05cqw}
+.sub{font-size:1.5cqw;color:#6b6b80;letter-spacing:.5cqw;margin-top:.3cqw}
+.to{font-size:1.7cqw;color:#55556a;margin-top:2.8cqw}
+.name{font-family:Tajawal;font-weight:800;font-size:4.6cqw;margin:.6cqw 0;background:linear-gradient(120deg,#6d28d9,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 2cqw;border-bottom:.15cqw solid #e5e0ff}
+.course{font-family:Tajawal;font-weight:800;font-size:2.8cqw;color:#1e1b4b;margin-top:.6cqw}
+.foot{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:flex-end;font-size:1.3cqw;color:#55556a}
+.foot b{display:block;color:#1e1b4b;font-size:1.5cqw}
+.seal{width:11cqw;height:11cqw;border-radius:50%;background:conic-gradient(#8b5cf6,#3b82f6,#8b5cf6);display:grid;place-items:center;color:#fff;font-family:Tajawal;font-weight:900;font-size:1.4cqw;box-shadow:0 0 0 .6cqw #ede9fe}
+.revoked{position:absolute;inset:0;display:grid;place-items:center;font-family:Tajawal;font-size:9cqw;font-weight:900;color:rgba(220,38,38,.35);transform:rotate(-18deg)}
+@media print{body{background:#fff;padding:0}.bar{display:none}.cert{width:297mm;height:210mm;aspect-ratio:auto;box-shadow:none;border-radius:0}}
+</style></head><body>
+<div class="bar"><button class="p" id="pdf">⬇ تحميل PDF</button><a href="/verify?code=<%= cert.code %>">التحقق من الشهادة</a><a href="/dashboard/certificates">شهاداتي</a></div>
+<div class="cert">
+  <div class="corner c1"></div><div class="corner c2"></div>
+  <div class="in">
+    <div class="logo"><i><svg width="60%" height="60%" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h5v-5h5v-5h5V5"/></svg></i> مهارة MAHARA</div>
+    <h1>شهادة إتمام</h1><div class="sub">CERTIFICATE OF COMPLETION</div>
+    <div class="to">تشهد منصة مهارة بأن</div>
+    <div class="name"><%= cert.student_name %></div>
+    <div class="to" style="margin-top:1.2cqw">قد أتمّ بنجاح متطلبات دورة</div>
+    <div class="course">«<%= cert.course_title %>»</div>
+    <div class="foot">
+      <div style="text-align:start"><span>تاريخ الإتمام</span><b><%= cert.issued_at.slice(0,10) %></b><span style="display:block;margin-top:1cqw">رقم الشهادة</span><b dir="ltr"><%= cert.code %></b></div>
+      <div class="seal">معتمدة</div>
+      <div style="text-align:end"><span>المدرب</span><b><%= cert.instructor_name || '—' %></b><span style="display:block;margin-top:1cqw">للتحقق</span><b dir="ltr" style="font-size:1.2cqw"><%= baseUrl %>/verify</b></div>
+    </div>
+  </div>
+  <% if (cert.revoked) { %><div class="revoked">ملغاة</div><% } %>
+</div>
+<script>document.getElementById('pdf').addEventListener('click',function(){window.print()})</script>
+</body></html>

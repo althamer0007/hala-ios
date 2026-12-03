@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+<section class="page-head container"><h1>سلة المشتريات</h1></section>
+<section class="container" style="display:grid;grid-template-columns:1fr 360px;gap:26px;align-items:start" id="cartgrid">
+  <div>
+    <% if (!items.length) { %><div class="empty">سلتك فارغة. <a class="link" href="/courses">تصفح الدورات</a></div><% } %>
+    <% items.forEach(i => { %>
+      <div class="card row" style="flex-wrap:nowrap;gap:16px;margin-bottom:12px">
+        <% if (i.type === 'course') { %><img src="/cover/<%= i.id %>.svg" alt="" style="width:130px;border-radius:10px;aspect-ratio:16/9;object-fit:cover"><% } else { %><span class="logo-mark" style="width:130px;height:73px;border-radius:10px;font-weight:800">اشتراك</span><% } %>
+        <div style="flex:1"><b><%= i.title %></b><div class="small muted"><%= i.type === 'course' ? 'دورة — وصول دائم' : 'اشتراك — بدون تجديد تلقائي' %></div></div>
+        <b class="price"><%= fmtMoney(i.price) %></b>
+        <form method="post" action="/cart/remove"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="type" value="<%= i.type %>"><input type="hidden" name="id" value="<%= i.id %>"><button class="btn btn-sm btn-danger" aria-label="حذف">✕</button></form>
+      </div>
+    <% }) %>
+  </div>
+  <% if (items.length) { %>
+  <div class="card">
+    <h3>ملخص الطلب</h3>
+    <div class="row between small"><span class="muted">المجموع</span><span><%= fmtMoney(subtotal) %></span></div>
+    <% if (discount) { %><div class="row between small" style="color:var(--ok)"><span>خصم (<%= coupon %>)</span><span>− <%= fmtMoney(discount) %></span></div><% } %>
+    <div class="row between" style="margin:12px 0;padding-top:12px;border-top:1px solid var(--line)"><b><%= t('total') %></b><b class="price"><%= fmtMoney(total) %></b></div>
+    <p class="tiny dim">الأسعار شاملة ضريبة القيمة المضافة</p>
+    <form method="post" action="/cart/coupon" class="row" style="flex-wrap:nowrap;margin-bottom:14px">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% if (coupon && !couponError) { %><span class="chip ok" style="flex:1">✓ <%= coupon %></span><button class="btn btn-sm" name="remove" value="1">إزالة</button>
+      <% } else { %><input class="input" name="code" placeholder="كوبون الخصم" dir="ltr"><button class="btn btn-sm">تطبيق</button><% } %>
+    </form>
+    <a class="btn btn-primary btn-block" href="/checkout"><%= t('checkout') %></a>
+  </div>
+  <% } %>
+</section>
+<style>@media(max-width:860px){#cartgrid{grid-template-columns:1fr!important}}</style>
+<%- include('partials/foot') %>

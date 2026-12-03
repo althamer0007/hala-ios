@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<section class="page-head container" style="text-align:center"><span class="kicker">الاشتراكات</span><h1>اختر طريقتك في التعلم</h1><p class="muted" style="max-width:640px;margin:auto">اشترِ دورة واحدة وتملكها دائماً، أو اشترك وتعلّم من كل الدورات المشمولة (<%= subCount %> دورة). لا يوجد تجديد تلقائي — لن يُخصم أي مبلغ دون موافقتك.</p></section>
+<% if (sub) { %><div class="container"><div class="alert ok" style="text-align:center">لديك <%= sub.plan_name %> فعّال حتى <%= sub.ends_at.slice(0,10) %>. أي شراء جديد يُضاف بعد نهاية الفترة الحالية. <a class="link" href="/dashboard/subscription">إدارة اشتراكي</a></div></div><% } %>
+<section class="container grid g3" style="align-items:stretch">
+  <div class="card reveal" style="display:flex;flex-direction:column">
+    <span class="kicker">دورة منفردة</span><h2 style="font-size:1.5rem">ادفع مرة وتملكها</h2>
+    <div class="price" style="font-size:2rem;margin:10px 0">من <%= fmtMoney(29) %></div>
+    <ul class="checks small" style="margin:10px 0 24px"><li>وصول دائم للدورة</li><li>كل الملفات والتحديثات</li><li>شهادة إتمام</li></ul>
+    <a class="btn btn-block" href="/courses" style="margin-top:auto">تصفح الدورات</a>
+  </div>
+  <% plans.forEach(p => { const yearly = p.code === 'yearly'; %>
+  <div class="card reveal" style="display:flex;flex-direction:column;<%= yearly ? 'border-color:rgba(139,92,246,.6);background:linear-gradient(180deg,rgba(139,92,246,.12),var(--card))' : '' %>">
+    <div class="row between"><span class="kicker"><%= p.name %></span><% if (yearly) { %><span class="chip v">الأوفر</span><% } %></div>
+    <h2 style="font-size:1.5rem"><%= yearly ? 'سنة كاملة من التعلم' : 'شهر من التعلم المفتوح' %></h2>
+    <div class="price" style="font-size:2.4rem;margin:10px 0"><%= fmtMoney(p.price) %> <span class="small muted" style="font-weight:500">/ <%= p.days %> يوم</span></div>
+    <ul class="checks small" style="margin:10px 0 24px"><li>كل الدورات المشمولة (<%= subCount %>)</li><li>شهادات إتمام</li><li>بدون تجديد تلقائي</li><li>إلغاء في أي وقت</li></ul>
+    <form method="post" action="/plan/<%= p.id %>/subscribe" style="margin-top:auto"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn <%= yearly ? 'btn-primary' : '' %> btn-block">اشترك الآن</button></form>
+  </div>
+  <% }) %>
+</section>
+<%- include('partials/foot') %>

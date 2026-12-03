@@ -1,0 +1,34 @@
+# نشر بنقرة واحدة على Render — Blueprint
+services:
+  - type: web
+    name: mahara
+    runtime: node
+    plan: starter          # يلزم خطة مدفوعة للقرص الدائم (قاعدة البيانات والفيديوهات)
+    region: frankfurt      # الأقرب للسعودية
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /robots.txt
+    autoDeploy: true
+    disk:
+      name: mahara-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /data
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MOYASAR_PUBLISHABLE_KEY
+        sync: false
+      - key: MOYASAR_SECRET_KEY
+        sync: false
+      - key: MOYASAR_WEBHOOK_SECRET
+        generateValue: true
+      - key: MOYASAR_FORM_VERSION
+        value: "1.15.0"

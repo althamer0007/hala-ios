@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<section class="container" style="max-width:720px;padding:50px 0">
+  <% if (order.status === 'paid') { %>
+    <div style="text-align:center;margin-bottom:24px"><div style="width:84px;height:84px;border-radius:50%;background:rgba(52,211,153,.15);border:2px solid var(--ok);display:grid;place-items:center;margin:auto;font-size:2.4rem;color:var(--ok)">✓</div>
+    <h1 style="margin-top:16px">تم الدفع بنجاح</h1><p class="muted">تم تأكيد العملية وفتح المحتوى في حسابك.</p></div>
+  <% } else if (order.status === 'pending') { %>
+    <div style="text-align:center;margin-bottom:24px"><h1>بانتظار تأكيد الدفع</h1><p class="muted">إن أتممت الدفع، سيتم تفعيل الطلب تلقائياً فور وصول التأكيد من البوابة. حدّث الصفحة بعد لحظات.</p>
+    <a class="btn btn-primary" href="/pay/<%= order.number %>">إكمال الدفع</a></div>
+  <% } else if (order.status === 'failed') { %>
+    <div style="text-align:center;margin-bottom:24px"><h1>لم تتم عملية الدفع</h1><p class="muted">لم يُخصم أي مبلغ. يمكنك المحاولة مرة أخرى.</p><a class="btn btn-primary" href="/cart">العودة للسلة</a></div>
+  <% } else { %>
+    <div style="text-align:center;margin-bottom:24px"><h1>طلب مسترد</h1><p class="muted">تم استرداد هذا الطلب.</p></div>
+  <% } %>
+  <div class="card">
+    <div class="row between"><span class="muted small">رقم الطلب</span><b dir="ltr"><%= order.number %></b></div>
+    <div class="row between"><span class="muted small">التاريخ</span><span><%= (order.paid_at || order.created_at).slice(0,16) %></span></div>
+    <% items.forEach(i => { %><div class="row between" style="padding:10px 0;border-top:1px solid var(--line);margin-top:8px"><span><%= i.title %></span>
+      <% if (order.status === 'paid' && i.item_type === 'course' && i.slug) { %><a class="btn btn-sm btn-primary" href="/learn/<%= i.slug %>">ابدأ الآن</a><% } else { %><b><%= fmtMoney(i.price) %></b><% } %></div><% }) %>
+    <div class="row between" style="padding-top:10px;border-top:1px solid var(--line)"><b>الإجمالي</b><b class="price"><%= fmtMoney(order.total) %></b></div>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:16px">
+    <% if (order.status === 'paid') { %><a class="btn" href="/invoice/<%= order.number %>">الفاتورة الإلكترونية</a><a class="btn btn-primary" href="/dashboard/courses">دوراتي</a><% } %>
+    <a class="btn" href="/dashboard/orders">سجل المشتريات</a>
+  </div>
+</section>
+<%- include('partials/foot') %>

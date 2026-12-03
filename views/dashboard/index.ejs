@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<div class="container dash"><%- include('_nav') %>
+<div>
+  <h1 style="font-size:1.8rem">أهلاً <%= user.name.split(' ')[0] %> 👋</h1>
+  <div class="grid g4" style="margin:20px 0">
+    <div class="kpi"><span>دوراتي</span><b><%= stats.total %></b></div>
+    <div class="kpi"><span>قيد التعلم</span><b><%= stats.inProgress %></b></div>
+    <div class="kpi"><span>مكتملة</span><b><%= stats.completed %></b></div>
+    <div class="kpi"><span>الشهادات</span><b><%= stats.certificates %></b></div>
+  </div>
+  <div class="card" style="margin-bottom:20px"><div class="row between"><b>نسبة الإنجاز الإجمالية</b><b><%= avg %>%</b></div><div class="bar" style="margin-top:10px"><i style="width:<%= avg %>%"></i></div>
+    <% if (sub) { %><p class="small muted" style="margin:12px 0 0">اشتراكك (<%= sub.plan_name %>) فعّال حتى <%= sub.ends_at.slice(0,10) %>.</p><% } %></div>
+  <div class="row between"><h2 style="font-size:1.3rem;margin:0">آخر دوراتك</h2><a class="link small" href="/dashboard/courses">عرض الكل</a></div>
+  <div style="margin-top:14px">
+  <% if (courses.length) { courses.forEach(c => { %><%- include('_course-row', { c }) %><% }) } else { %><div class="empty">لم تبدأ أي دورة بعد. <a class="link" href="/courses">تصفح الدورات</a></div><% } %>
+  </div>
+</div></div>
+<%- include('../partials/foot') %>

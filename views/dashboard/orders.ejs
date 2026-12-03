@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<div class="container dash"><%- include('_nav') %>
+<div><h1 style="font-size:1.8rem">سجل المشتريات</h1>
+  <% if (!orders.length) { %><div class="empty">لا توجد طلبات بعد.</div><% } else { %>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>رقم الطلب</th><th>المحتوى</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody>
+  <% const st = { paid: ['ok','مدفوع'], pending: ['warn','بانتظار الدفع'], failed: ['err','فشل'], refunded: ['','مسترد'] }; orders.forEach(o => { %>
+    <tr><td dir="ltr"><%= o.number %></td><td class="small"><%= o.items %></td><td><%= fmtMoney(o.total) %></td><td><span class="chip <%= st[o.status][0] %>"><%= st[o.status][1] %></span></td><td class="small"><%= o.created_at.slice(0,10) %></td>
+    <td><a class="link small" href="/orders/<%= o.number %>">التفاصيل</a><% if (o.status === 'paid') { %> · <a class="link small" href="/invoice/<%= o.number %>">الفاتورة</a><% } %></td></tr>
+  <% }) %></tbody></table></div><% } %>
+</div></div>
+<%- include('../partials/foot') %>

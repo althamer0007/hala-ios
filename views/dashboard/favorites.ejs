@@ -1,0 +1,7 @@
+<%- include('../partials/head') %>
+<div class="container dash"><%- include('_nav') %>
+<div><h1 style="font-size:1.8rem">المفضلة</h1>
+  <% if (!courses.length) { %><div class="empty">لم تضف دورات للمفضلة بعد.</div><% } %>
+  <div class="grid g3"><% courses.forEach(c => { %><%- include('../partials/course-card', { c }) %><% }) %></div>
+</div></div>
+<%- include('../partials/foot') %>

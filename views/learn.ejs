@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<div class="learn-wrap">
+  <div>
+    <div class="player">
+      <% if (lesson.video_path) { %>
+        <video data-lesson="<%= lesson.id %>" data-track="<%= access.ok && user ? 1 : 0 %>" data-position="<%= lesson.position || 0 %>" data-done="<%= lesson.done ? 1 : 0 %>" src="/media/lesson/<%= lesson.id %>" controls controlsList="nodownload" preload="metadata" playsinline></video>
+      <% } else if (embed && embed.type === 'video') { %>
+        <video data-lesson="<%= lesson.id %>" data-track="<%= access.ok && user ? 1 : 0 %>" data-position="<%= lesson.position || 0 %>" data-done="<%= lesson.done ? 1 : 0 %>" src="<%= embed.src %>" controls preload="metadata" playsinline></video>
+      <% } else if (embed && embed.type === 'iframe') { %>
+        <iframe src="<%= embed.src %>" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="<%= lesson.title %>"></iframe>
+      <% } else { %>
+        <div class="placeholder"><div style="font-size:2.6rem">🎬</div><b style="color:var(--text)">فيديو هذا الدرس قيد الإعداد</b><p class="small">سيُرفع المحتوى من لوحة الإدارة. يمكنك تحديد الدرس كمكتمل للمتابعة.</p></div>
+      <% } %>
+    </div>
+    <div class="container" style="width:auto;padding:26px 4%">
+      <div class="row between">
+        <div><a class="small muted" href="/course/<%= course.slug %>">← <%= course.title %></a><h1 style="font-size:1.6rem;margin-top:6px"><%= lesson.title %></h1></div>
+        <% if (access.ok && user) { %>
+          <form method="post" action="/learn/<%= course.slug %>/lesson/<%= lesson.id %>/complete"><input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn <%= lesson.done ? '' : 'btn-primary' %>"><%= lesson.done ? '✓ مكتمل — التالي' : 'تحديد كمكتمل والمتابعة' %></button></form>
+        <% } else { %><a class="btn btn-primary" href="/course/<%= course.slug %>">اشترِ الدورة لمتابعة باقي الدروس</a><% } %>
+      </div>
+      <% if (lesson.body) { %><div class="card muted" style="white-space:pre-line;margin-top:16px"><%= lesson.body %></div><% } %>
+      <div class="row between" style="margin-top:18px">
+        <% if (prev) { %><a class="btn btn-sm" href="/learn/<%= course.slug %>/lesson/<%= prev.id %>">→ السابق</a><% } else { %><span></span><% } %>
+        <% if (next) { %><a class="btn btn-sm" href="/learn/<%= course.slug %>/lesson/<%= next.id %>">التالي ←</a><% } %>
+      </div>
+      <% if (attachments.length) { %>
+        <h3 style="margin-top:30px">ملفات ومرفقات الدورة</h3>
+        <div class="grid g2"><% attachments.forEach(a => { %><a class="card row" style="flex-wrap:nowrap" href="/media/attachment/<%= a.id %>">📎 <span style="flex:1"><%= a.title %></span><span class="tiny dim"><%= (a.size / 1048576).toFixed(1) %> MB</span></a><% }) %></div>
+      <% } %>
+    </div>
+  </div>
+  <aside class="lesson-side">
+    <div style="padding:18px">
+      <b><%= course.title %></b>
+      <% if (progress) { %><div class="row between small" style="margin-top:10px"><span class="muted">تقدّمك</span><b id="prog-txt"><%= progress.percent %>%</b></div><div class="bar" style="margin-top:6px"><i id="prog-bar" style="width:<%= progress.percent %>%"></i></div>
+        <div class="small muted" style="margin-top:6px"><%= progress.done %> من <%= progress.total %> دروس</div><% } %>
+      <% if (cert) { %><a class="btn btn-primary btn-sm btn-block" style="margin-top:12px" href="/certificate/<%= cert.code %>">🎓 عرض شهادتي</a>
+      <% } else if (qCount && access.ok && user) { %><a class="btn btn-sm btn-block" style="margin-top:12px" href="/learn/<%= course.slug %>/quiz">📝 الاختبار النهائي (<%= qCount %> سؤال)</a><% } %>
+    </div>
+    <% modules.forEach(m => { %>
+      <div style="padding:12px 18px;font-weight:700;font-size:.88rem;background:rgba(255,255,255,.02);border-top:1px solid var(--line)"><%= m.title %></div>
+      <% m.lessons.forEach(l => { const can = access.ok || l.is_preview; %>
+        <a class="ls <%= l.id === lesson.id ? 'on' : '' %>" href="<%= can ? '/learn/' + course.slug + '/lesson/' + l.id : '/course/' + course.slug %>">
+          <span class="tick <%= l.done ? 'done' : '' %>"><%= l.done ? '✓' : (can ? '' : '🔒') %></span><span style="flex:1"><%= l.title %></span><span class="tiny dim"><%= l.duration_sec ? fmtDuration(l.duration_sec) : '' %></span></a>
+      <% }) %>
+    <% }) %>
+  </aside>
+</div>
+<script src="/static/js/app.js?v=1"></script>
+</body></html>

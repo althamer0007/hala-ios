@@ -1,0 +1,15 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">الكوبونات</h1>
+<form class="card" method="post" action="/admin/coupons"><input type="hidden" name="_csrf" value="<%= csrf %>"><h3>كوبون جديد</h3>
+  <div class="grid g4" style="gap:12px">
+    <div class="field"><label>الرمز</label><input class="input" name="code" required dir="ltr" placeholder="WELCOME20"></div>
+    <div class="field"><label>النوع</label><select name="type"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت ر.س</option></select></div>
+    <div class="field"><label>القيمة</label><input class="input" type="number" step="0.01" min="0.01" name="value" required></div>
+    <div class="field"><label>أقصى استخدام</label><input class="input" type="number" min="1" name="max_uses" placeholder="غير محدود"></div>
+    <div class="field"><label>ينتهي في</label><input class="input" type="date" name="expires_at"></div>
+  </div><button class="btn btn-primary">إنشاء</button></form>
+<div class="tbl-wrap" style="margin-top:18px"><table class="tbl"><tr><th>الرمز</th><th>الخصم</th><th>الاستخدام</th><th>الانتهاء</th><th>الحالة</th><th></th></tr>
+<% coupons.forEach(c => { %><tr><td dir="ltr"><b><%= c.code %></b></td><td><%= c.type === 'percent' ? c.value + '%' : fmtMoney(c.value) %></td><td><%= c.used %> / <%= c.max_uses || '∞' %></td><td class="small"><%= c.expires_at ? c.expires_at.slice(0,10) : '—' %></td><td><span class="chip <%= c.active ? 'ok' : '' %>"><%= c.active ? 'فعّال' : 'موقوف' %></span></td>
+<td><form method="post" action="/admin/coupons/<%= c.id %>" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm" name="action" value="toggle"><%= c.active ? 'إيقاف' : 'تفعيل' %></button><button class="btn btn-sm btn-danger" name="action" value="delete">حذف</button></form></td></tr><% }) %>
+<% if (!coupons.length) { %><tr><td colspan="6" class="muted">لا توجد كوبونات</td></tr><% } %></table></div>
+<%- include('_bottom') %>

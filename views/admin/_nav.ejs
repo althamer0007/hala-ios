@@ -1,0 +1,21 @@
+<aside class="side-nav">
+  <div style="padding:10px 12px 14px"><b><%= isAdmin ? 'لوحة الإدارة' : 'لوحة المدرب' %></b><div class="tiny muted"><%= user.name %></div></div>
+  <% const ap = adminPath; const L = (href, label, cnt) => { const on = href === '/admin' ? ap === '/' : ('/admin' + ap).startsWith(href); return `<a href="${href}" class="${on ? 'on' : ''}">${label}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</a>`; }; %>
+  <% if (isAdmin) { %><%- L('/admin', 'نظرة عامة') %><% } %>
+  <%- L('/admin/courses', 'الدورات والمحتوى') %>
+  <% if (isAdmin) { %>
+    <%- L('/admin/users', 'الطلاب والمستخدمون') %>
+    <%- L('/admin/orders', 'الطلبات والمدفوعات') %>
+    <%- L('/admin/payments', 'سجل عمليات الدفع') %>
+    <%- L('/admin/coupons', 'الكوبونات') %>
+    <%- L('/admin/plans', 'الاشتراكات والأسعار') %>
+    <%- L('/admin/certificates', 'الشهادات') %>
+    <%- L('/admin/instructors', 'المدربون') %>
+    <%- L('/admin/reviews', 'التقييمات') %>
+    <%- L('/admin/announcements', 'الإعلانات والتنبيهات') %>
+    <%- L('/admin/messages', 'رسائل التواصل') %>
+    <%- L('/admin/reports', 'التقارير') %>
+    <%- L('/admin/settings', 'الإعدادات والنسخ الاحتياطي') %>
+  <% } %>
+  <div class="sep"></div><a href="/">عرض الموقع ↗</a>
+</aside>

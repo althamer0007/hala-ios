@@ -1,0 +1,14 @@
+<a class="ccard reveal" href="/course/<%= c.slug %>">
+  <div class="cover"><img loading="lazy" src="/cover/<%= c.id %>.svg" alt="<%= ctitle(c) %>"></div>
+  <% if (c.in_subscription) { %><span class="chip v tag">ضمن الاشتراك</span><% } %>
+  <div class="body">
+    <div class="row" style="gap:6px"><span class="chip b"><%= catName(c) %></span><span class="chip"><%= LEVELS[c.level] %></span></div>
+    <h3><%= ctitle(c) %></h3>
+    <div class="meta">
+      <span><%= c.instructor_name || '—' %></span>
+      <span><%= c.lessons_count %> <%= t('lessons') %></span>
+      <% if (c.rating) { %><span><span class="stars">★</span> <%= c.rating %> (<%= c.reviews_count %>)</span><% } else { %><span class="dim">جديدة</span><% } %>
+    </div>
+    <div class="foot"><span class="price"><%= fmtMoney(c.price) %></span><span class="link small">التفاصيل ←</span></div>
+  </div>
+</a>

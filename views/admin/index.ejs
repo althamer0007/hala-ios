@@ -1,0 +1,32 @@
+<%- include('_top') %>
+<h1 style="font-size:1.8rem">نظرة عامة</h1>
+<% if (paymentMode === 'simulator') { %><div class="alert warn small"><b>الدفع في وضع المحاكاة.</b> أضف مفاتيح ميسّر في ملف <code>.env</code> لتفعيل الدفع الحقيقي/الاختباري. <a class="link" href="/admin/settings">التفاصيل</a></div><% } %>
+<div class="grid g4">
+  <div class="kpi"><span>إجمالي الإيرادات</span><b><%= fmtMoney(stats.revenue) %></b></div>
+  <div class="kpi"><span>إيراد هذا الشهر</span><b><%= fmtMoney(stats.month) %></b></div>
+  <div class="kpi"><span>إيراد اليوم</span><b><%= fmtMoney(stats.today) %></b></div>
+  <div class="kpi"><span>عدد المبيعات</span><b><%= stats.sales %></b></div>
+  <div class="kpi"><span>المستخدمون</span><b><%= stats.users %></b></div>
+  <div class="kpi"><span>الطلاب</span><b><%= stats.students %></b></div>
+  <div class="kpi"><span>اشتراكات فعّالة</span><b><%= stats.activeSubs %></b></div>
+  <div class="kpi"><span>شهادات صادرة</span><b><%= stats.certificates %></b></div>
+</div>
+<div class="row" style="margin:16px 0">
+  <% if (stats.unread) { %><a class="chip warn" href="/admin/messages"><%= stats.unread %> رسالة جديدة</a><% } %>
+  <% if (stats.flagged) { %><a class="chip err" href="/admin/reviews?flagged=1"><%= stats.flagged %> تقييم مُبلغ عنه</a><% } %>
+  <% if (stats.pending) { %><a class="chip" href="/admin/orders?status=pending"><%= stats.pending %> طلب بانتظار الدفع</a><% } %>
+</div>
+<div class="grid g2" style="margin-top:10px">
+  <div class="card"><h3>الإيرادات — آخر 14 يوم</h3>
+    <% const mx = Math.max(1, ...days.map(d => d.s)); %>
+    <div class="bars"><% days.forEach(d => { %><div style="height:<%= Math.max(2, d.s / mx * 100) %>%"><span><%= d.day.slice(5) %>: <%= d.s %></span></div><% }) %></div>
+    <div class="row between tiny dim"><span><%= days[0].day %></span><span><%= days[days.length-1].day %></span></div></div>
+  <div class="card"><h3>الدورات الأكثر مبيعاً</h3>
+    <% if (!top.length) { %><p class="muted small">لا توجد مبيعات بعد.</p><% } %>
+    <% top.forEach((t, i) => { %><div class="row between small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span><%= i+1 %>. <%= t.title %></span><span><%= t.n %> · <%= fmtMoney(t.s) %></span></div><% }) %></div>
+</div>
+<h3 style="margin-top:26px">أحدث الطلبات</h3>
+<div class="tbl-wrap"><table class="tbl"><tr><th>الرقم</th><th>العميل</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th></tr>
+<% recent.forEach(o => { %><tr><td><a class="link" href="/admin/orders/<%= o.id %>" dir="ltr"><%= o.number %></a></td><td><%= o.user_name %></td><td><%= fmtMoney(o.total) %></td><td><%- include('_status', { s: o.status }) %></td><td class="small"><%= o.created_at.slice(0,16) %></td></tr><% }) %>
+<% if (!recent.length) { %><tr><td colspan="5" class="muted">لا توجد طلبات</td></tr><% } %></table></div>
+<%- include('_bottom') %>
