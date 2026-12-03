@@ -1,7 +1,7 @@
 <%- include('_top') %>
 <div class="row between"><div><a class="small muted" href="/admin/courses">← الدورات</a><h1 style="font-size:1.6rem;margin:4px 0 0">محتوى: <%= course.title %></h1></div>
   <div class="row"><a class="btn btn-sm" href="/admin/courses/<%= course.id %>/edit">بيانات الدورة</a><a class="btn btn-sm" href="/learn/<%= course.slug %>" target="_blank">معاينة كطالب ↗</a></div></div>
-<p class="muted small">ارفع فيديوهات الدروس (تُحفظ في مجلد خاص ولا تُعرض إلا لمن اشترى) أو ضع رابط فيديو خارجي. الدروس بدون فيديو تظهر للطالب «قيد الإعداد».</p>
+<p class="muted small">أضف فيديو كل درس كرابط من خدمة بث (يُفضّل Bunny Stream أو Vimeo مع تقييد النطاق لحماية المحتوى، أو YouTube «غير مدرج»). صفحة الدرس لا تفتح إلا لمن اشترى. الدروس بدون فيديو تظهر «قيد الإعداد».</p>
 
 <div class="grid" style="grid-template-columns:1.3fr 1fr;align-items:start" id="cgrid">
 <div>
@@ -34,9 +34,7 @@
     <% if (!modules.length) { %><div class="alert warn small">أضف وحدة أولاً</div><% } %>
     <div class="field"><label>الوحدة</label><select name="module_id"><% modules.forEach(m => { %><option value="<%= m.id %>" <%= editLesson && editLesson.module_id === m.id ? 'selected' : '' %>><%= m.title %></option><% }) %></select></div>
     <div class="field"><label>عنوان الدرس</label><input class="input" name="title" value="<%= editLesson ? editLesson.title : '' %>" required></div>
-    <div class="field"><label>رفع فيديو (mp4/webm)</label><input type="file" name="video" accept=".mp4,.webm,.mov,.m4v">
-      <% if (editLesson && editLesson.video_path) { %><div class="hint">يوجد فيديو مرفوع. <label class="row small"><input type="checkbox" name="remove_video" value="1"> حذف الفيديو</label></div><% } %></div>
-    <div class="field"><label>أو رابط فيديو (YouTube غير مدرج / Vimeo / ملف https)</label><input class="input" name="video_url" dir="ltr" value="<%= editLesson && editLesson.video_url || '' %>" placeholder="https://"></div>
+    <div class="field"><label>رابط فيديو الدرس (YouTube غير مدرج / Vimeo / Bunny / ملف mp4 بـ https)</label><input class="input" name="video_url" dir="ltr" value="<%= editLesson && editLesson.video_url || '' %>" placeholder="https://"></div>
     <div class="grid g2"><div class="field"><label>المدة: دقائق</label><input class="input" type="number" min="0" name="minutes" value="<%= editLesson ? Math.floor(editLesson.duration_sec/60) : '' %>"></div>
       <div class="field"><label>ثوانٍ</label><input class="input" type="number" min="0" max="59" name="seconds" value="<%= editLesson ? editLesson.duration_sec % 60 : '' %>"></div></div>
     <div class="field"><label>ملاحظات الدرس (اختياري)</label><textarea name="body"><%= editLesson && editLesson.body || '' %></textarea></div>
@@ -48,7 +46,7 @@
     <% attachments.forEach(a => { %><div class="row between small" style="padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><span>📎 <%= a.title %> <span class="dim"><%= (a.size/1048576).toFixed(1) %>MB</span></span>
       <form method="post" action="/admin/courses/<%= course.id %>/attachments/<%= a.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">✕</button></form></div><% }) %>
     <form method="post" enctype="multipart/form-data" action="/admin/courses/<%= course.id %>/attachments" style="margin-top:12px"><input type="hidden" name="_csrf" value="<%= csrf %>">
-      <input class="input" name="title" placeholder="اسم الملف"><input type="file" name="file" required style="margin:8px 0"><div class="hint">PDF, ZIP, Office, صور، صوت — حتى 500MB</div><button class="btn btn-sm btn-primary" style="margin-top:8px">رفع</button></form></div>
+      <input class="input" name="title" placeholder="اسم الملف"><input type="file" name="file" required style="margin:8px 0"><div class="hint">PDF, ZIP, Office, صور، صوت — حتى 4MB لكل ملف</div><button class="btn btn-sm btn-primary" style="margin-top:8px">رفع</button></form></div>
 
   <div class="card" id="quiz"><h3>الاختبار النهائي (<%= questions.length %> سؤال) — النجاح <%= course.pass_score %>%</h3>
     <% questions.forEach((q, i) => { %><div class="small" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row between" style="flex-wrap:nowrap"><b><%= i+1 %>. <%= q.question %></b>

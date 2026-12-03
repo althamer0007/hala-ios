@@ -1,25 +1,21 @@
-# نشر بنقرة واحدة على Render — Blueprint
+# نشر مجاني على Render + قاعدة بيانات Neon المجانية
 services:
   - type: web
     name: mahara
     runtime: node
-    plan: starter          # يلزم خطة مدفوعة للقرص الدائم (قاعدة البيانات والفيديوهات)
-    region: frankfurt      # الأقرب للسعودية
-    buildCommand: npm ci
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /robots.txt
     autoDeploy: true
-    disk:
-      name: mahara-data
-      mountPath: /data
-      sizeGB: 5
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
         value: "22"
-      - key: DATA_DIR
-        value: /data
+      - key: DATABASE_URL
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
@@ -30,5 +26,3 @@ services:
         sync: false
       - key: MOYASAR_WEBHOOK_SECRET
         generateValue: true
-      - key: MOYASAR_FORM_VERSION
-        value: "1.15.0"

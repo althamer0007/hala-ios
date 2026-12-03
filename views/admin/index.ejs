@@ -1,6 +1,7 @@
 <%- include('_top') %>
 <h1 style="font-size:1.8rem">نظرة عامة</h1>
-<% if (paymentMode === 'simulator') { %><div class="alert warn small"><b>الدفع في وضع المحاكاة.</b> أضف مفاتيح ميسّر في ملف <code>.env</code> لتفعيل الدفع الحقيقي/الاختباري. <a class="link" href="/admin/settings">التفاصيل</a></div><% } %>
+<% if (paymentMode === 'disabled') { %><div class="alert err small"><b>الدفع غير مفعّل بعد.</b> أضف مفاتيح ميسّر (MOYASAR_PUBLISHABLE_KEY و MOYASAR_SECRET_KEY و MOYASAR_WEBHOOK_SECRET) في متغيرات البيئة على Netlify ثم أعد النشر. <a class="link" href="/admin/settings">التفاصيل</a></div><% } %>
+<% if (paymentMode === 'simulator') { %><div class="alert warn small"><b>الدفع في وضع المحاكاة.</b> أضف مفاتيح ميسّر في متغيرات البيئة على Netlify لتفعيل الدفع. <a class="link" href="/admin/settings">التفاصيل</a></div><% } %>
 <div class="grid g4">
   <div class="kpi"><span>إجمالي الإيرادات</span><b><%= fmtMoney(stats.revenue) %></b></div>
   <div class="kpi"><span>إيراد هذا الشهر</span><b><%= fmtMoney(stats.month) %></b></div>

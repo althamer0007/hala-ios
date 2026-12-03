@@ -69,61 +69,50 @@ function slugify(s) {
   return s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-function seed() {
-  const has = db.prepare('SELECT COUNT(*) c FROM categories').get().c;
-  if (!has) {
-    const tx = db.transaction(() => {
+async function seed() {
+  await db.transaction(async () => {
+    if (db.kind() === 'pg') await db.exec('SELECT pg_advisory_xact_lock(424242)');
+    const has = (await db.prepare('SELECT COUNT(*) c FROM categories').get()).c;
+    if (!has) {
       const catIns = db.prepare('INSERT INTO categories(slug,name_ar,name_en,icon,color,sort) VALUES(?,?,?,?,?,?)');
       const insIns = db.prepare('INSERT INTO instructors(name,title,bio,is_demo) VALUES(?,?,?,1)');
       const cIns = db.prepare(`INSERT INTO courses(slug,title,title_en,category_id,instructor_id,price,level,short_desc,description,learn,requirements,duration_minutes,in_subscription)
         VALUES(@slug,@title,@title_en,@category_id,@instructor_id,@price,@level,@short_desc,@description,@learn,@requirements,0,1)`);
       const mIns = db.prepare('INSERT INTO modules(course_id,title,sort) VALUES(?,?,?)');
       const lIns = db.prepare('INSERT INTO lessons(module_id,course_id,title,body,sort,is_preview) VALUES(?,?,?,?,?,0)');
-      CATEGORIES.forEach((c, i) => {
-        const catId = catIns.run(c.slug, c.ar, c.en, c.icon, c.color, i).lastInsertRowid;
+      for (const [i, c] of CATEGORIES.entries()) {
+        const catId = (await catIns.run(c.slug, c.ar, c.en, c.icon, c.color, i)).lastInsertRowid;
         const ins = INSTRUCTORS.find((x) => x.key === c.slug);
-        const insId = insIns.run(ins.name, ins.title, 'هذا ملف مدرب تجريبي. عدّل الاسم والنبذة والصورة من لوحة الإدارة ← المدربون.').lastInsertRowid;
+        const insId = (await insIns.run(ins.name, ins.title, 'هذا ملف مدرب تجريبي. عدّل الاسم والنبذة والصورة من لوحة الإدارة ← المدربون.')).lastInsertRowid;
         for (const [title, title_en, price, level, short, learn] of COURSES[c.slug]) {
-          const courseId = cIns.run({
+          const courseId = (await cIns.run({
             slug: slugify(title_en), title, title_en, category_id: catId, instructor_id: insId, price, level,
             short_desc: short,
             description: `${short}\n\nهذه الدورة ضمن قسم «${c.ar}» في منصة مهارة. صُمّمت بأسلوب عملي متدرج يناسب ${level === 'beginner' ? 'المبتدئين' : level === 'intermediate' ? 'من لديهم أساسيات' : 'المتقدمين'}، وتنتهي باختبار وشهادة إتمام.\n\n(وصف مبدئي — يمكن تعديله من لوحة الإدارة.)`,
             learn: JSON.stringify(learn),
             requirements: JSON.stringify(level === 'beginner' ? ['جهاز كمبيوتر أو جوال واتصال بالإنترنت', 'لا يلزم أي خبرة سابقة'] : ['جهاز كمبيوتر واتصال بالإنترنت', 'معرفة أساسية بالمجال']),
-          }).lastInsertRowid;
-          // هيكل الوحدات فقط — بدون فيديوهات. المحتوى الحقيقي يُرفع من لوحة الإدارة.
-          learn.forEach((topic, idx) => {
-            const mid = mIns.run(courseId, `الوحدة ${idx + 1}: ${topic}`, idx).lastInsertRowid;
-            lIns.run(mid, courseId, topic, null, 0);
-          });
+          })).lastInsertRowid;
+          // هيكل الوحدات فقط — بدون فيديوهات. المحتوى الحقيقي يُضاف من لوحة الإدارة.
+          for (const [idx, topic] of learn.entries()) {
+            const mid = (await mIns.run(courseId, `الوحدة ${idx + 1}: ${topic}`, idx)).lastInsertRowid;
+            await lIns.run(mid, courseId, topic, null, 0);
+          }
         }
-      });
+      }
       const pIns = db.prepare('INSERT INTO plans(code,name,name_en,price,days) VALUES(?,?,?,?,?)');
-      pIns.run('monthly', 'الاشتراك الشهري', 'Monthly plan', 39, 30);
-      pIns.run('yearly', 'الاشتراك السنوي', 'Yearly plan', 299, 365);
-      db.setSetting('site_name', 'مهارة MAHARA');
-      db.setSetting('vat_rate', '15');
-      db.setSetting('prices_include_vat', '1');
-      db.setSetting('seller_name', 'مهارة MAHARA');
-      db.setSetting('vat_number', '');
-      db.setSetting('contact_email', 'support@example.com');
-      db.setSetting('contact_phone', '');
-    });
-    tx();
-    console.log('[seed] تم إنشاء التصنيفات و', db.prepare('SELECT COUNT(*) c FROM courses').get().c, 'دورة');
-  }
-
-  const admins = db.prepare("SELECT COUNT(*) c FROM users WHERE role='admin'").get().c;
-  if (!admins) {
-    const email = (process.env.ADMIN_EMAIL || 'admin@mahara.local').toLowerCase();
-    const pass = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
-    db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')").run('مدير المنصة', email, bcrypt.hashSync(pass, 11));
-    console.log('================================================');
-    console.log(' تم إنشاء حساب المدير');
-    console.log(' البريد:', email);
-    if (!process.env.ADMIN_PASSWORD) console.log(' كلمة المرور المؤقتة:', pass, '  ← غيّرها فوراً');
-    console.log('================================================');
-  }
+      await pIns.run('monthly', 'الاشتراك الشهري', 'Monthly plan', 39, 30);
+      await pIns.run('yearly', 'الاشتراك السنوي', 'Yearly plan', 299, 365);
+      for (const [k, val] of [['site_name', 'مهارة MAHARA'], ['vat_rate', '15'], ['prices_include_vat', '1'], ['seller_name', 'مهارة MAHARA'], ['vat_number', ''], ['contact_email', process.env.CONTACT_EMAIL || ''], ['contact_phone', '']]) await db.setSetting(k, val);
+      console.log('[seed] تم إنشاء التصنيفات والدورات');
+    }
+    const admins = (await db.prepare("SELECT COUNT(*) c FROM users WHERE role='admin'").get()).c;
+    if (!admins) {
+      const email = (process.env.ADMIN_EMAIL || 'admin@mahara.local').toLowerCase();
+      const pass = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
+      await db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')").run('مدير المنصة', email, bcrypt.hashSync(pass, 11));
+      console.log('[seed] تم إنشاء حساب المدير:', email, process.env.ADMIN_PASSWORD ? '' : '(كلمة مؤقتة: ' + pass + ')');
+    }
+  });
 }
 
 module.exports = { seed, slugify };

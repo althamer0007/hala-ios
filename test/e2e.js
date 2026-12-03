@@ -122,23 +122,19 @@ async function waitUp() { for (let i = 0; i < 50; i++) { try { await fetch(BASE 
     const cp = await admin.get('/admin/coupons'); ok(cp.text.includes('1 / 5'), 'عدّاد استخدام الكوبون');
 
     console.log('\n[4] المحتوى، الفيديو المحمي، التقدم، الاختبار، الشهادة');
-    // إنشاء فيديو صغير للاختبار
-    const vid = path.join(DATA, 'test.mp4');
-    try { execSync(`ffmpeg -loglevel error -f lavfi -i color=c=purple:s=320x180:d=2 -pix_fmt yuv420p ${vid}`); } catch { fs.writeFileSync(vid, Buffer.alloc(4096, 1)); }
     await admin.get('/admin/courses/1/content');
     const fd = new FormData();
-    fd.append('_csrf', admin.csrf); fd.append('module_id', '1'); fd.append('title', 'درس فيديو تجريبي للاختبار'); fd.append('minutes', '0'); fd.append('seconds', '2');
-    fd.append('video', new Blob([fs.readFileSync(vid)], { type: 'video/mp4' }), 'test.mp4');
-    r = await admin.post('/admin/courses/1/lessons', fd); ok(r.status === 302, 'رفع فيديو درس');
-    const bad = new FormData(); bad.append('_csrf', admin.csrf); bad.append('module_id', '1'); bad.append('title', 'x'); bad.append('video', new Blob(['MZ']), 'evil.exe');
-    r = await admin.post('/admin/courses/1/lessons', bad); r = await admin.follow(r); ok(r.text.includes('نوع الملف غير مسموح'), 'رفض ملف غير مسموح');
+    fd.append('_csrf', admin.csrf); fd.append('module_id', '1'); fd.append('title', 'درس فيديو تجريبي للاختبار'); fd.append('minutes', '3'); fd.append('seconds', '0');
+    fd.append('video_url', 'https://youtu.be/dQw4w9WgXcQ');
+    r = await admin.post('/admin/courses/1/lessons', fd); ok(r.status === 302, 'إضافة درس برابط فيديو');
+    const bad = new FormData(); bad.append('_csrf', admin.csrf); bad.append('title', 'x'); bad.append('file', new Blob(['MZ']), 'evil.exe');
+    r = await admin.post('/admin/courses/1/attachments', bad); r = await admin.follow(r); ok(r.text.includes('نوع الملف غير مسموح'), 'رفض ملف غير مسموح');
     const content = await admin.get('/admin/courses/1/content');
     const allIds = [...content.text.matchAll(/\?lesson=(\d+)#lesson-form/g)].map((m) => Number(m[1]));
     const vidLesson = Math.max(...allIds);
-    r = await st.get(`/media/lesson/${vidLesson}`, { headers: { range: 'bytes=0-99' } });
-    ok(r.status === 206, 'بث الفيديو للمشتري مع دعم الاستكمال (Range 206)');
-    ok((await other.get(`/media/lesson/${vidLesson}`)).status === 403, 'الفيديو محمي عن غير المشتري');
-    ok((await guest.get(`/media/lesson/${vidLesson}`)).status === 403, 'الفيديو محمي عن الزائر');
+    r = await st.get(`/learn/ai-from-zero/lesson/${vidLesson}`); ok(r.text.includes('youtube.com/embed/dQw4w9WgXcQ'), 'المشتري يشاهد الفيديو');
+    ok((await other.get(`/learn/ai-from-zero/lesson/${vidLesson}`)).status === 403, 'الدرس محمي عن غير المشتري');
+    ok((await guest.get(`/learn/ai-from-zero/lesson/${vidLesson}`)).status === 302, 'الدرس محمي عن الزائر');
 
     // مرفق
     const af = new FormData(); af.append('_csrf', admin.csrf); af.append('title', 'ملخص الدورة'); af.append('file', new Blob(['%PDF-1.4 test']), 'summary.pdf');
@@ -149,10 +145,8 @@ async function waitUp() { for (let i = 0; i < 50; i++) { try { await fetch(BASE 
     ok((await other.get('/media/attachment/' + attId)).status === 403, 'المرفق محمي');
 
     // حفظ نقطة التوقف
-    r = await st.post('/api/progress', { lesson_id: vidLesson, position: 1.5 }, { json: true, headers: { 'x-csrf-token': st.csrf } });
     r = await st.req('POST', '/api/progress', { lesson_id: vidLesson, position: 1.5 }, { json: true, headers: { 'x-csrf-token': st.csrf } });
     ok(r.status === 200 && JSON.parse(r.text).ok, 'حفظ موضع المشاهدة');
-    r = await st.get(`/learn/ai-from-zero/lesson/${vidLesson}`); ok(r.text.includes('data-position="1.5"'), 'الاستكمال من آخر نقطة');
     r = await st.get('/learn/ai-from-zero'); ok(r.location && r.location.endsWith('/lesson/' + vidLesson), 'فتح الدورة يعود لآخر درس');
 
     // أسئلة الاختبار
@@ -187,6 +181,10 @@ async function waitUp() { for (let i = 0; i < 50; i++) { try { await fetch(BASE 
     const rid = (r.text.match(/\/review\/(\d+)\/report/) || [])[1];
     r = await other.post(`/review/${rid || 1}/report`, { reason: 'مشكوك فيه' }); ok(r.status === 302, 'الإبلاغ عن تقييم');
     r = await admin.get('/admin/reviews?flagged=1'); ok(r.text.includes('مشكوك فيه'), 'البلاغ يظهر للإدارة');
+    const av = new FormData(); av.append('_csrf', st.csrf); av.append('name', 'سارة أحمد'); av.append('email', 'sara@test.sa'); av.append('phone', '');
+    av.append('avatar', new Blob([Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex')], { type: 'image/png' }), 'me.png');
+    r = await st.post('/dashboard/profile', av); r = await st.get('/dashboard/profile'); const avUrl = (r.text.match(/\/uploads\/public\/[a-f0-9]+\.png/) || [])[0];
+    ok(avUrl && (await guest.get(avUrl)).status === 200, 'رفع الصورة الشخصية وعرضها');
     r = await st.post('/favorite/3'); r = await st.get('/dashboard/favorites'); ok(r.text.includes('صناعة الصور بالذكاء الاصطناعي'), 'المفضلة');
 
     console.log('\n[6] الاشتراكات');
@@ -214,7 +212,7 @@ async function waitUp() { for (let i = 0; i < 50; i++) { try { await fetch(BASE 
     await admin.post('/admin/announcements', { title: 'إعلان اختبار', body: 'خصم', link: '/courses' });
     r = await guest.get('/'); ok(r.text.includes('إعلان اختبار'), 'نشر إعلان على الموقع');
     r = await admin.post('/admin/courses/1/delete'); r = await admin.follow(r); ok(r.text.includes('لا يمكن حذف دورة لها طلاب'), 'حماية حذف دورة لها طلاب');
-    r = await admin.post('/admin/backup'); ok(r.status === 302 && fs.readdirSync(path.join(DATA, 'backups')).length === 1, 'نسخة احتياطية');
+    r = await admin.get('/admin/export'); ok(r.status === 200 && JSON.parse(r.text).tables.courses.length >= 33 && !r.text.includes('password_hash'), 'تصدير نسخة البيانات');
     const certList = await admin.get('/admin/certificates'); const cid = (certList.text.match(/\/admin\/certificates\/(\d+)/) || [])[1];
     await admin.post('/admin/certificates/' + cid); r = await guest.get('/verify?code=' + code); ok(r.text.includes('ملغاة'), 'إلغاء الشهادة ينعكس على التحقق');
     await admin.post('/admin/certificates/' + cid);

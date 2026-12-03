@@ -11,13 +11,12 @@
 <div>
   <div class="card"><h3>بوابة الدفع</h3>
     <p class="small">الوضع الحالي: <b><%= mode === 'moyasar' ? 'ميسّر (Moyasar)' : mode === 'simulator' ? 'محاكاة تطوير' : 'معطّل' %></b></p>
-    <p class="small muted">المفاتيح تُضاف في ملف <code>.env</code> على الخادم فقط (ليست في الواجهة):</p>
+    <p class="small muted">المفاتيح تُضاف في Netlify ← Project configuration ← Environment variables (ليست في الواجهة):</p>
     <pre class="small" style="background:#000;padding:12px;border-radius:10px;overflow:auto" dir="ltr">MOYASAR_PUBLISHABLE_KEY=pk_test_...
 MOYASAR_SECRET_KEY=sk_test_...
 MOYASAR_WEBHOOK_SECRET=كلمة-سرية-طويلة</pre>
     <p class="small muted">رابط الـ Webhook الذي تضعه في لوحة ميسّر:</p><code dir="ltr" class="small"><%= webhookUrl %></code></div>
-  <div class="card"><h3>النسخ الاحتياطي</h3><p class="small muted">نسخة كاملة من قاعدة البيانات. يُحتفظ بآخر 14 نسخة. للنسخ اليومي التلقائي أضف <code>npm run backup</code> إلى cron.</p>
-    <form method="post" action="/admin/backup"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-primary">إنشاء نسخة الآن</button></form>
-    <% backups.forEach(b => { %><div class="row between small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span dir="ltr"><%= b %></span><a class="link" href="/admin/backup/<%= b %>">تحميل</a></div><% }) %></div>
+  <div class="card"><h3>النسخ الاحتياطي</h3><p class="small muted">قاعدة بيانات Netlify تحتفظ بنسخ تلقائية. ويمكنك أيضاً تنزيل نسخة كاملة من البيانات (بدون كلمات المرور) في أي وقت.</p>
+    <a class="btn btn-sm btn-primary" href="/admin/export">تنزيل نسخة البيانات (JSON)</a></div>
 </div></div>
 <%- include('_bottom') %>

@@ -1,0 +1,10 @@
+[build]
+  publish = "public"
+  command = "echo 'MAHARA build'"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "zisi"
+  included_files = ["views/**", "netlify/database/migrations/**"]

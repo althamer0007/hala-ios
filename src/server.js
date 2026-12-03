@@ -7,7 +7,6 @@ const db = require('./db');
 const { seed } = require('./seed');
 const lib = require('./lib');
 
-seed();
 
 const app = express();
 app.set('view engine', 'ejs');
@@ -38,9 +37,14 @@ app.use('/webhooks', express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '200kb' }));
 app.use(express.json({ limit: '200kb' }));
 app.use(cookieParser());
-app.use('/static', express.static(path.join(__dirname, '..', 'public'), { maxAge: '7d' }));
-app.use('/uploads/public', express.static(path.join(db.DATA_DIR, 'uploads', 'public'), { maxAge: '7d' }));
+app.use('/static', express.static(path.join(__dirname, '..', 'public', 'static'), { maxAge: '7d' }));
 
+// تجهيز قاعدة البيانات والبيانات الأولية مرة واحدة لكل تشغيل
+let seeded = null;
+app.use(async (req, res, next) => {
+  if (!seeded) seeded = seed().catch((e) => { seeded = null; throw e; });
+  try { await seeded; next(); } catch (e) { next(e); }
+});
 app.use(lib.sessionMiddleware);
 app.use(lib.localsMiddleware);
 app.use(lib.csrfMiddleware);
@@ -55,12 +59,11 @@ app.use('/admin', require('./routes/admin'));
 app.use((req, res) => res.status(404).render('error', { title: 'الصفحة غير موجودة', message: 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.' }));
 app.use((err, req, res, next) => {
   console.error(err);
+  if (res.headersSent) return;
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).render('error', { title: 'الملف كبير', message: 'حجم الملف أكبر من المسموح.' });
   res.status(500).render('error', { title: 'خطأ', message: 'حدث خطأ غير متوقع. حاول مرة أخرى.' });
 });
 
-// تنظيف الجلسات المنتهية
-setInterval(() => db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now()), 36e5).unref();
 
 const PORT = Number(process.env.PORT || 3000);
 if (require.main === module) {

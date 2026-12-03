@@ -8,11 +8,11 @@ const isProd = process.env.NODE_ENV === 'production';
 
 function newId() { return crypto.randomBytes(32).toString('base64url'); }
 
-function createSession(userId = null, data = {}) {
+async function createSession(userId = null, data = {}) {
   const id = newId();
-  db.prepare('INSERT INTO sessions(id,user_id,csrf,data,expires_at) VALUES(?,?,?,?,?)')
-    .run(id, userId, newId(), JSON.stringify(data), Date.now() + SESSION_DAYS * 864e5);
-  return db.prepare('SELECT * FROM sessions WHERE id=?').get(id);
+  (await db.prepare('INSERT INTO sessions(id,user_id,csrf,data,expires_at) VALUES(?,?,?,?,?)')
+    .run(id, userId, newId(), JSON.stringify(data), Date.now() + SESSION_DAYS * 864e5));
+  return (await db.prepare('SELECT * FROM sessions WHERE id=?').get(id));
 }
 
 function setCookie(res, id) {
@@ -20,19 +20,33 @@ function setCookie(res, id) {
 }
 
 // جلسات مخزنة في قاعدة البيانات
-function sessionMiddleware(req, res, next) {
+async function sessionMiddleware(req, res, next) {
   let s = null;
   const sid = req.cookies[COOKIE];
   if (sid) {
-    s = db.prepare('SELECT * FROM sessions WHERE id=?').get(sid);
-    if (s && s.expires_at < Date.now()) { db.prepare('DELETE FROM sessions WHERE id=?').run(sid); s = null; }
+    s = (await db.prepare('SELECT * FROM sessions WHERE id=?').get(sid));
+    if (s && s.expires_at < Date.now()) { (await db.prepare('DELETE FROM sessions WHERE id=?').run(sid)); s = null; }
   }
-  if (!s) { s = createSession(); setCookie(res, s.id); }
+  if (!s) { s = await createSession(); setCookie(res, s.id); }
+  if (Math.random() < 0.01) db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now()).catch(() => {});
   s.data = JSON.parse(s.data || '{}');
   req.session = s;
+  // تُحفظ الجلسة قبل إرسال الاستجابة (ضروري في البيئة السحابية)
+  let dirty = false;
   req.sessionSet = (key, val) => {
     if (val === undefined) delete s.data[key]; else s.data[key] = val;
-    db.prepare('UPDATE sessions SET data=? WHERE id=?').run(JSON.stringify(s.data), s.id);
+    dirty = true;
+  };
+  req.saveSession = async () => {
+    if (!dirty || req.session !== s || s._dead) return;
+    dirty = false;
+    await db.prepare('UPDATE sessions SET data=? WHERE id=?').run(JSON.stringify(s.data), s.id);
+  };
+  const end = res.end;
+  res.end = function (...args) {
+    if (!dirty) return end.apply(res, args);
+    req.saveSession().catch((e) => console.error('session save', e)).finally(() => end.apply(res, args));
+    return res;
   };
   req.flash = (type, msg) => {
     const f = s.data._flash || [];
@@ -41,22 +55,24 @@ function sessionMiddleware(req, res, next) {
   };
   req.user = null;
   if (s.user_id) {
-    const u = db.prepare('SELECT id,name,email,role,avatar,phone,status,created_at FROM users WHERE id=?').get(s.user_id);
+    const u = (await db.prepare('SELECT id,name,email,role,avatar,phone,status,created_at FROM users WHERE id=?').get(s.user_id));
     if (u && u.status === 'active') req.user = u;
   }
   next();
 }
 
-function login(req, res, userId) {
+async function login(req, res, userId, extra = {}) {
   // منع تثبيت الجلسة: إنشاء جلسة جديدة مع نقل السلة
-  const data = { cart: req.session.data.cart || [] };
-  db.prepare('DELETE FROM sessions WHERE id=?').run(req.session.id);
-  const s = createSession(userId, data);
+  const data = { cart: req.session.data.cart || [], ...extra };
+  req.session._dead = true;
+  await db.prepare('DELETE FROM sessions WHERE id=?').run(req.session.id);
+  const s = await createSession(userId, data);
   setCookie(res, s.id);
 }
 
-function logout(req, res) {
-  db.prepare('DELETE FROM sessions WHERE id=?').run(req.session.id);
+async function logout(req, res) {
+  req.session._dead = true;
+  (await db.prepare('DELETE FROM sessions WHERE id=?').run(req.session.id));
   res.clearCookie(COOKIE, { path: '/' });
 }
 
@@ -87,7 +103,7 @@ function requireAuth(req, res, next) {
   next();
 }
 function requireRole(...roles) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     if (!req.user) return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
     if (!roles.includes(req.user.role)) return res.status(404).render('error', { title: 'الصفحة غير موجودة', message: 'الصفحة التي تبحث عنها غير موجودة.' });
     next();
@@ -95,56 +111,57 @@ function requireRole(...roles) {
 }
 
 // الاشتراك والوصول
-function activeSubscription(userId) {
+async function activeSubscription(userId) {
   if (!userId) return null;
-  return db.prepare(`SELECT s.*, p.name plan_name, p.code plan_code FROM subscriptions s JOIN plans p ON p.id=s.plan_id
-    WHERE s.user_id=? AND s.status IN ('active','cancelled') AND s.ends_at > datetime('now') ORDER BY s.ends_at DESC LIMIT 1`).get(userId);
+  return (await db.prepare(`SELECT s.*, p.name plan_name, p.code plan_code FROM subscriptions s JOIN plans p ON p.id=s.plan_id
+    WHERE s.user_id=? AND s.status IN ('active','cancelled') AND s.ends_at > now_txt() ORDER BY s.ends_at DESC LIMIT 1`).get(userId));
 }
 
-function instructorOf(user) {
+async function instructorOf(user) {
   if (!user || user.role !== 'instructor') return null;
-  return db.prepare('SELECT * FROM instructors WHERE user_id=?').get(user.id);
+  return (await db.prepare('SELECT * FROM instructors WHERE user_id=?').get(user.id));
 }
 
-function canEditCourse(user, course) {
+async function canEditCourse(user, course) {
   if (!user) return false;
   if (user.role === 'admin') return true;
-  const ins = instructorOf(user);
+  const ins = await instructorOf(user);
   return !!(ins && course.instructor_id === ins.id);
 }
 
-function courseAccess(user, course) {
+async function courseAccess(user, course) {
   if (!user) return { ok: false };
-  if (canEditCourse(user, course)) return { ok: true, via: 'staff' };
-  const en = db.prepare('SELECT * FROM enrollments WHERE user_id=? AND course_id=?').get(user.id, course.id);
+  if (await canEditCourse(user, course)) return { ok: true, via: 'staff' };
+  const en = (await db.prepare('SELECT * FROM enrollments WHERE user_id=? AND course_id=?').get(user.id, course.id));
   if (en && en.source !== 'subscription') return { ok: true, via: 'purchase', enrollment: en };
   if (course.in_subscription) {
-    const sub = activeSubscription(user.id);
+    const sub = await activeSubscription(user.id);
     if (sub) return { ok: true, via: 'subscription', enrollment: en, sub };
   }
   return { ok: false, enrollment: en };
 }
 
 // إحصاءات الدورة (حقيقية من قاعدة البيانات)
-const courseSelect = `SELECT c.*, cat.name_ar cat_name, cat.name_en cat_name_en, cat.slug cat_slug, cat.color cat_color, i.name instructor_name, i.is_demo instructor_demo,
+const courseSelect = `SELECT c.*, cat.name_ar cat_name, cat.name_en cat_name_en, cat.slug cat_slug, cat.color cat_color, cat.sort cat_sort, i.name instructor_name, i.is_demo instructor_demo,
   (SELECT COUNT(*) FROM lessons l WHERE l.course_id=c.id) lessons_count,
   (SELECT COALESCE(SUM(duration_sec),0) FROM lessons l WHERE l.course_id=c.id) total_sec,
-  (SELECT ROUND(AVG(rating),1) FROM reviews r WHERE r.course_id=c.id AND r.status='visible') rating,
+  (SELECT ROUND(AVG(rating)::numeric,1) FROM reviews r WHERE r.course_id=c.id AND r.status='visible') rating,
   (SELECT COUNT(*) FROM reviews r WHERE r.course_id=c.id AND r.status='visible') reviews_count,
   (SELECT COUNT(*) FROM enrollments e WHERE e.course_id=c.id) students,
   (SELECT COUNT(*) FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.item_type='course' AND oi.item_id=c.id AND o.status='paid') sales
   FROM courses c LEFT JOIN categories cat ON cat.id=c.category_id LEFT JOIN instructors i ON i.id=c.instructor_id`;
 
-function getCourse(where, ...params) {
-  return db.prepare(`${courseSelect} WHERE ${where}`).get(...params);
+async function getCourse(where, ...params) {
+  return (await db.prepare(`${courseSelect} WHERE ${where}`).get(...params));
 }
-function listCourses(where = '1=1', params = [], order = 'c.id', limit = 100) {
-  return db.prepare(`${courseSelect} WHERE ${where} ORDER BY ${order} LIMIT ${Number(limit)}`).all(...params);
+async function listCourses(where = '1=1', params = [], order = 'c.id', limit = 100) {
+  const ord = order.replace(/\bcat\.sort\b/g, 'cat_sort').replace(/\bc\./g, '');
+  return (await db.prepare(`SELECT * FROM (${courseSelect} WHERE ${where}) x ORDER BY ${ord} LIMIT ${Number(limit)}`).all(...params));
 }
 
-function progressFor(userId, courseId) {
-  const total = db.prepare('SELECT COUNT(*) c FROM lessons WHERE course_id=?').get(courseId).c;
-  const done = db.prepare('SELECT COUNT(*) c FROM lesson_progress lp JOIN lessons l ON l.id=lp.lesson_id WHERE lp.user_id=? AND l.course_id=? AND lp.completed=1').get(userId, courseId).c;
+async function progressFor(userId, courseId) {
+  const total = (await db.prepare('SELECT COUNT(*) c FROM lessons WHERE course_id=?').get(courseId)).c;
+  const done = (await db.prepare('SELECT COUNT(*) c FROM lesson_progress lp JOIN lessons l ON l.id=lp.lesson_id WHERE lp.user_id=? AND l.course_id=? AND lp.completed=1').get(userId, courseId)).c;
   return { total, done, percent: total ? Math.round((done / total) * 100) : 0 };
 }
 
@@ -176,7 +193,7 @@ const v = {
   password: (x) => typeof x === 'string' && x.length >= 8 && x.length <= 128 && /[A-Za-z]/.test(x) && /\d/.test(x),
 };
 
-function localsMiddleware(req, res, next) {
+async function localsMiddleware(req, res, next) {
   const lang = req.cookies.lang === 'en' ? 'en' : 'ar';
   const flash = req.session.data._flash || [];
   if (flash.length) req.sessionSet('_flash', undefined);
@@ -184,13 +201,13 @@ function localsMiddleware(req, res, next) {
   Object.assign(res.locals, {
     user: req.user, csrf: req.session.csrf, flash, lang, dir: lang === 'en' ? 'ltr' : 'rtl',
     t: (k) => i18n.t(lang, k), cartCount: cart.length, fmtMoney: (n) => fmtMoney(n, lang), fmtDuration, LEVELS: lang === 'en' ? LEVELS_EN : LEVELS,
-    path: req.path, baseUrl: process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || `${req.protocol}://${req.get('host')}`,
+    path: req.path, baseUrl: process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || process.env.URL || `${req.protocol}://${req.get('host')}`,
     ctitle: (c) => (lang === 'en' && c.title_en ? c.title_en : c.title),
     catName: (c) => (lang === 'en' ? c.cat_name_en || c.name_en : c.cat_name || c.name_ar),
-    announcement: db.prepare('SELECT * FROM announcements WHERE active=1 ORDER BY id DESC LIMIT 1').get(),
+    announcement: (await db.prepare('SELECT * FROM announcements WHERE active=1 ORDER BY id DESC LIMIT 1').get()),
     paymentMode: require('./payments').mode(),
     meta: {},
-    site: { contact_email: db.setting('contact_email', ''), contact_phone: db.setting('contact_phone', '') },
+    site: { contact_email: (await db.setting('contact_email', '')), contact_phone: (await db.setting('contact_phone', '')) },
   });
   next();
 }

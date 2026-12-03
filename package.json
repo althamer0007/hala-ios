@@ -10,16 +10,24 @@
     "backup": "node src/backup.js",
     "test": "node test/e2e.js && node test/moyasar.js"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^6.1.2",
     "bcryptjs": "^3.0.2",
-    "better-sqlite3": "^13.2.0",
     "cookie-parser": "^1.4.7",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.1.0",
     "multer": "^2.5.0",
+    "pg": "^8.23.1",
     "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
   }
 }
