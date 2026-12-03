@@ -1,4 +1,11 @@
-# نشر مجاني على Render + قاعدة بيانات Neon المجانية
+# نشر مجاني على Render بنقرة واحدة: خادم + قاعدة بيانات Postgres
+databases:
+  - name: mahara-db
+    plan: free
+    region: frankfurt
+    databaseName: mahara
+    user: mahara
+
 services:
   - type: web
     name: mahara
@@ -15,7 +22,9 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: mahara-db
+          property: connectionString
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD
